@@ -569,6 +569,24 @@ a{
     transform:scale(1.04);
 }
 
+/* TASK SUBMISSION MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);padding:20px;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.submission-modal{width:min(100%,560px);max-height:90vh;overflow-y:auto;background:#0b2147;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow);}
+.submission-modal h2{margin-bottom:8px;}
+.submission-modal p{color:var(--muted);line-height:1.5;margin-bottom:16px;}
+.submission-modal label{display:block;font-weight:700;margin:14px 0 7px;}
+.submission-modal textarea,.submission-modal input{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:#06142f;color:white;font:inherit;outline:none;}
+.submission-modal textarea{min-height:130px;resize:vertical;}
+.submission-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;}
+.submission-actions button{padding:11px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer;}
+.cancel-submit{background:rgba(255,255,255,.1);color:white;}
+.confirm-submit{background:linear-gradient(135deg,var(--blue),var(--purple));color:white;}
+.confirm-submit:disabled{opacity:.55;cursor:wait;}
+#submissionStatus{min-height:20px;margin-top:12px;font-size:13px;color:var(--muted);}
+body.light .submission-modal{background:#fff;color:#14213d;}
+body.light .submission-modal textarea,body.light .submission-modal input{background:#f8fbff;color:#14213d;}
+
 /* EMPTY / MORE */
 
 .more-card{
@@ -964,6 +982,26 @@ body.light .icon-button{
 </div>
 
 
+
+<!-- TASK SUBMISSION DIALOG -->
+<div class="modal-overlay" id="submissionModal" role="dialog" aria-modal="true" aria-labelledby="submissionTitle">
+  <div class="submission-modal">
+    <h2 id="submissionTitle">Submit your completed task</h2>
+    <p id="submissionTaskName"></p>
+    <form id="submissionForm">
+      <label for="submissionText">Describe your work or provide your answer</label>
+      <textarea id="submissionText" required minlength="10" maxlength="5000" placeholder="Explain what you completed. Include the answer or details requested in the task instructions."></textarea>
+      <label for="evidenceUrl">Evidence link (optional)</label>
+      <input id="evidenceUrl" type="url" maxlength="1000" placeholder="https://example.com/your-evidence">
+      <div id="submissionStatus" role="status" aria-live="polite"></div>
+      <div class="submission-actions">
+        <button type="button" class="cancel-submit" id="cancelSubmission">Cancel</button>
+        <button type="submit" class="confirm-submit" id="sendSubmission">Send for review</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
@@ -999,9 +1037,26 @@ function buildCategoryFilters(rows){
   const all=document.createElement("button");all.className="category-btn active";all.textContent="All";all.addEventListener("click",()=>setCategory("all",all));buttons.appendChild(all);
   categories.forEach(category=>{const key=categoryKey(category);const option=document.createElement("option");option.value=key;option.textContent=categoryLabel(category);selector.appendChild(option);const button=document.createElement("button");button.className="category-btn";button.textContent=categoryIcon(category)+" "+categoryLabel(category);button.addEventListener("click",()=>setCategory(key,button));buttons.appendChild(button);});
 }
+let selectedTaskId=null;
 function showTaskInstructions(taskId){
   const task=tasks.find(item=>item.id===taskId);if(!task)return;
-  alert((task.title||"Task")+"\n\n"+(task.description||"")+"\n\nInstructions:\n"+(task.instructions||"No additional instructions have been provided.")+"\n\nTask submissions will be enabled in the next development step. Any reward is subject to review and approval.");
+  const details=(task.title||"Task")+"\n\n"+(task.description||"")+"\n\nInstructions:\n"+(task.instructions||"No additional instructions have been provided.");
+  const proceed=confirm(details+"\n\nReady to submit your completed work?");
+  if(proceed)openSubmissionForm(task);
+}
+function openSubmissionForm(task){
+  selectedTaskId=task.id;
+  document.getElementById("submissionTaskName").textContent=task.title+" — "+(task.currency||user.currency||"KES")+" "+Number(task.reward_amount||0).toLocaleString()+" listed reward";
+  document.getElementById("submissionText").value="";
+  document.getElementById("evidenceUrl").value="";
+  document.getElementById("submissionStatus").textContent="Your submission will be marked pending until it is reviewed.";
+  document.getElementById("sendSubmission").disabled=false;
+  document.getElementById("submissionModal").classList.add("open");
+  document.getElementById("submissionText").focus();
+}
+function closeSubmissionForm(){
+  document.getElementById("submissionModal").classList.remove("open");
+  selectedTaskId=null;
 }
 function renderTasks(rows){
   const grid=document.getElementById("activityGrid");grid.innerHTML="";
@@ -1039,6 +1094,37 @@ async function changeCountry(){
   if(!user)return;const {error}=await supabaseClient.from("profiles").update({country:info.country,currency:info.currency}).eq("id",user.id);
   if(error){showMessage("Your country preference could not be saved. Please try again.");return;}user.country=info.country;user.currency=info.currency;showMessage("Country and currency preference updated.");
 }
+document.getElementById("cancelSubmission").addEventListener("click",closeSubmissionForm);
+document.getElementById("submissionModal").addEventListener("click",event=>{if(event.target.id==="submissionModal")closeSubmissionForm();});
+document.getElementById("submissionForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!selectedTaskId||!user)return;
+  const submissionText=document.getElementById("submissionText").value.trim();
+  const evidenceUrl=document.getElementById("evidenceUrl").value.trim();
+  const status=document.getElementById("submissionStatus");
+  const button=document.getElementById("sendSubmission");
+  if(submissionText.length<10){status.textContent="Please provide at least 10 characters describing your completed work.";return;}
+  if(evidenceUrl){try{const parsed=new URL(evidenceUrl);if(!["http:","https:"].includes(parsed.protocol))throw new Error("Invalid protocol");}catch(_){status.textContent="Please enter a valid http or https evidence link, or leave it blank.";return;}}
+  button.disabled=true;status.textContent="Sending your submission...";
+  try{
+    const {error}=await supabaseClient.from("task_submissions").insert({
+      task_id:selectedTaskId,
+      user_id:user.id,
+      submission_text:submissionText,
+      evidence_url:evidenceUrl||null,
+      status:"pending"
+    });
+    if(error)throw error;
+    status.textContent="Submission received! It is now pending review.";
+    document.getElementById("submissionText").value="";
+    document.getElementById("evidenceUrl").value="";
+    setTimeout(closeSubmissionForm,1400);
+  }catch(error){
+    console.error("Task submission failed:",error);
+    status.textContent="We could not send your submission. Please check your connection and try again.";
+    button.disabled=false;
+  }
+});
 window.addEventListener("DOMContentLoaded",async()=>{
   if(localStorage.getItem("novaearnTheme")==="light")document.body.classList.add("light");
   const authenticated=await loadAuthenticatedUser();if(!authenticated)return;await loadTasks();
