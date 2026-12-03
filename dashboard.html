@@ -2161,9 +2161,8 @@
 
     function logoutUser() {
 
-      localStorage.removeItem(
-        "novaearnUser"
-      );
+      localStorage.removeItem("novaearnUser");
+      window.location.href = "login.html";
 
     }
 
