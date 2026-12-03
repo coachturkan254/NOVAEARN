@@ -1998,13 +1998,21 @@
         country
       );
 
-      if (user) {
-
+      if (user && supabaseClient) {
         user.country = country;
         user.currency = info.currency;
-        user.flag = info.flag;
 
-}
+        supabaseClient
+          .from("profiles")
+          .update({ country: country, currency: info.currency })
+          .eq("id", user.id)
+          .then(({ error }) => {
+            if (error) {
+              console.error("Could not save country preference:", error);
+              showMessage("Your display changed, but the country preference could not be saved.");
+            }
+          });
+      }
 
 
       drawChart();
