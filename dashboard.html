@@ -1752,27 +1752,37 @@
        JAVASCRIPT
   ========================= -->
 
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
 
     /* ==============================
        NOVAEARN DASHBOARD
     ============================== */
 
+    const supabaseClient = window.novaearnSupabase;
     let user = null;
+    let authReady = false;
 
-    try {
-      user = JSON.parse(
-        localStorage.getItem("novaearnUser")
-      );
-    } catch (error) {
-      user = null;
-    }
-
-
-    /* Redirect if user is not registered */
-
-    if (!user) {
-      window.location.href = "register.html";
+    async function loadAuthenticatedUser() {
+      if (!supabaseClient) { window.location.href = "login.html"; return; }
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError || !sessionData.session) { window.location.href = "login.html"; return; }
+      const { data: profile, error: profileError } = await supabaseClient
+        .from("profiles")
+        .select("id, username, phone, country, currency, created_at")
+        .eq("id", sessionData.session.user.id)
+        .single();
+      if (profileError || !profile) {
+        console.error("Could not load NOVAEARN profile:", profileError);
+        alert("Your account profile could not be loaded. Please contact support.");
+        await supabaseClient.auth.signOut();
+        window.location.href = "login.html";
+        return;
+      }
+      user = profile;
+      authReady = true;
+      loadUserInformation();
     }
 
 
@@ -1994,12 +2004,7 @@
         user.currency = info.currency;
         user.flag = info.flag;
 
-        localStorage.setItem(
-          "novaearnUser",
-          JSON.stringify(user)
-        );
-
-      }
+}
 
 
       drawChart();
@@ -2159,17 +2164,11 @@
        LOGOUT
     ============================== */
 
-    function logoutUser() {
-
-      localStorage.removeItem("novaearnUser");
+    async function logoutUser() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
       window.location.href = "login.html";
-
     }
 
-
-    /* ==============================
-       EARNINGS CHART
-    ============================== */
 
     function drawChart() {
 
@@ -2486,45 +2485,16 @@
 
     window.addEventListener(
       "DOMContentLoaded",
-      () => {
-
-        /* Theme */
-
-        const savedTheme =
-          localStorage.getItem(
-            "novaearnTheme"
-          );
-
-        if (savedTheme === "light") {
-
-          document.body.classList.add(
-            "light"
-          );
-
-        }
-
-
-        /* User */
-
-        loadUserInformation();
-
-
-        /* Date */
-
+      async () => {
+        const savedTheme = localStorage.getItem("novaearnTheme");
+        if (savedTheme === "light") document.body.classList.add("light");
+        await loadAuthenticatedUser();
+        if (!authReady) return;
         updateDate();
-
-
-        /* Chart */
-
         drawChart();
-
       }
     );
 
-
-    /* ==============================
-       REDRAW CHART ON RESIZE
-    ============================== */
 
     window.addEventListener(
       "resize",
