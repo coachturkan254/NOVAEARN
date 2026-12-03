@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVAEARN — My Profile</title>
+<style>
+:root{--bg:#06142f;--panel:#0b2147;--border:rgba(74,137,255,.25);--text:#f5f8ff;--muted:#91a4c7;--blue:#1769ff;--purple:#7b35ff;--green:#13d58a;--danger:#ff5c7c}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;min-height:100vh;font-family:Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 15% 10%,rgba(23,105,255,.14),transparent 28%),radial-gradient(circle at 85% 15%,rgba(123,53,255,.13),transparent 28%),var(--bg)}
+.shell{max-width:850px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}.brand{font-size:23px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:4px}.back{color:#9fc1ff;text-decoration:none;font-size:13px;font-weight:700}
+.panel{background:rgba(10,30,67,.92);border:1px solid var(--border);border-radius:22px;padding:30px;box-shadow:0 20px 50px #0004}.heading{display:flex;align-items:center;gap:15px;margin-bottom:26px}.avatar{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#00d9ff,#7b35ff);display:grid;place-items:center;font-size:24px;font-weight:900}h1{font-size:25px;margin:0 0 5px}.sub,.hint{color:var(--muted);font-size:12px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:8px}.full{grid-column:1/-1}label{font-size:12px;font-weight:800}input,select{width:100%;height:48px;border-radius:12px;border:1px solid var(--border);background:#071a3b;color:var(--text);padding:0 13px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769ff26}input[readonly]{opacity:.7;cursor:not-allowed}.actions{display:flex;align-items:center;gap:14px;margin-top:23px;flex-wrap:wrap}button{border:0;border-radius:12px;padding:13px 20px;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-weight:900;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.status{display:none;margin-top:17px;padding:13px 15px;border-radius:11px;font-size:13px;line-height:1.5}.status.success{display:block;background:#13d58a1f;border:1px solid #13d58a59;color:#8fffc9}.status.error{display:block;background:#ff5c7c1a;border:1px solid #ff5c7c59;color:#ff9eb0}.meta{margin-top:25px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;line-height:1.7}
+@media(max-width:600px){body{padding:18px 12px}.panel{padding:22px 17px}.grid{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:21px}}
+</style></head><body><main class="shell"><header><div class="brand">NOVAEARN<small>MY ACCOUNT</small></div><a class="back" href="dashboard.html">← Back to dashboard</a></header>
+<section class="panel"><div class="heading"><div class="avatar" id="avatar">N</div><div><h1>My Profile</h1><p class="sub">View and update the personal details saved to your NOVAEARN account.</p></div></div>
+<form id="profileForm"><div class="grid">
+<div class="field full"><label for="username">Username</label><input id="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" required><span class="hint">At least 3 characters. Letters, numbers and underscores only.</span></div>
+<div class="field"><label for="email">Email address</label><input id="email" type="email" readonly><span class="hint">Your login email is shown here. Email changes are not enabled yet.</span></div>
+<div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" maxlength="25" required></div>
+<div class="field"><label for="country">Country</label><select id="country" required><option>Kenya</option><option>Ghana</option><option>Cameroon</option><option>Uganda</option><option>United States</option></select></div>
+<div class="field"><label for="currency">Account currency</label><input id="currency" readonly></div>
+</div><div id="status" class="status" role="status" aria-live="polite"></div><div class="actions"><button id="saveButton" type="submit">Save profile changes</button><a class="back" href="dashboard.html">Cancel</a></div></form>
+<div class="meta">Your profile is linked to your signed-in account. Access rules ensure this page can only read and update your own profile.</div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
+const client=window.novaearnSupabase,currencies={Kenya:"KES",Ghana:"GHS",Cameroon:"XAF",Uganda:"UGX","United States":"USD"};let currentUser=null;
+function showStatus(text,type){const box=document.getElementById("status");box.textContent=text;box.className="status "+type}
+function setCurrency(){document.getElementById("currency").value=currencies[document.getElementById("country").value]||""}
+async function loadProfile(){
+ if(!client){showStatus("Account service did not load. Refresh and try again.","error");return}
+ const {data:s,error:se}=await client.auth.getSession();if(se||!s.session){location.replace("login.html");return}currentUser=s.session.user;
+ const {data:p,error}=await client.from("profiles").select("id,username,phone,country,currency,created_at").eq("id",currentUser.id).single();
+ if(error||!p){console.error(error);showStatus("We could not load your profile. Please refresh or contact support.","error");return}
+ document.getElementById("username").value=p.username||"";document.getElementById("email").value=currentUser.email||"";document.getElementById("phone").value=p.phone||"";
+ document.getElementById("country").value=currencies[p.country]?p.country:"Kenya";setCurrency();document.getElementById("avatar").textContent=(p.username||"N").charAt(0).toUpperCase();
+}
+document.getElementById("country").addEventListener("change",setCurrency);
+document.getElementById("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser||!client)return;const username=document.getElementById("username").value.trim(),phone=document.getElementById("phone").value.trim(),country=document.getElementById("country").value,currency=currencies[country];
+ if(username.length<3||!/^[A-Za-z0-9_]+$/.test(username)){showStatus("Enter a valid username using at least 3 letters, numbers or underscores.","error");return}
+ if(!phone){showStatus("Please enter your phone number.","error");return}
+ const button=document.getElementById("saveButton");button.disabled=true;button.textContent="Saving…";
+ try{const {data,error}=await client.from("profiles").update({username,phone,country,currency}).eq("id",currentUser.id).select("id,username,phone,country,currency").single();if(error)throw error;
+ document.getElementById("avatar").textContent=data.username.charAt(0).toUpperCase();showStatus("Your profile has been updated successfully.","success");
+ }catch(error){console.error(error);const detail=/duplicate key|profiles_username_lower_unique|unique/i.test(error.message||"")?"That username is already in use. Choose another one.":(error.message||"Please try again.");showStatus("We could not save your changes. "+detail,"error")}
+ finally{button.disabled=false;button.textContent="Save profile changes"}
+});
+loadProfile();
+</script></body></html>
