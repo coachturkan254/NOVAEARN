@@ -792,108 +792,125 @@
   </main>
 
 
- <script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
 function togglePassword(id, button) {
-    const input = document.getElementById(id);
-
-    if (input.type === "password") {
-        input.type = "text";
-        button.textContent = "Hide";
-    } else {
-        input.type = "password";
-        button.textContent = "Show";
-    }
+  const input = document.getElementById(id);
+  const showing = input.type === "password";
+  input.type = showing ? "text" : "password";
+  button.textContent = showing ? "Hide" : "Show";
 }
 
 const countryData = {
-    Kenya: {
-        code: "+254",
-        currency: "KES",
-        flag: "🇰🇪"
-    },
-    Ghana: {
-        code: "+233",
-        currency: "GHS",
-        flag: "🇬🇭"
-    },
-    Cameroon: {
-        code: "+237",
-        currency: "XAF",
-        flag: "🇨🇲"
-    },
-    Uganda: {
-        code: "+256",
-        currency: "UGX",
-        flag: "🇺🇬"
-    },
-    "United States": {
-        code: "+1",
-        currency: "USD",
-        flag: "🇺🇸"
-    }
+  Kenya: { code: "+254", currency: "KES", flag: "🇰🇪" },
+  Ghana: { code: "+233", currency: "GHS", flag: "🇬🇭" },
+  Cameroon: { code: "+237", currency: "XAF", flag: "🇨🇲" },
+  Uganda: { code: "+256", currency: "UGX", flag: "🇺🇬" },
+  "United States": { code: "+1", currency: "USD", flag: "🇺🇸" }
 };
 
 function updateCountry() {
-    const country = document.getElementById("country").value;
-    const phoneCode = document.getElementById("phoneCode");
-
-    if (countryData[country]) {
-        phoneCode.value = countryData[country].code;
-    }
+  const country = document.getElementById("country").value;
+  if (countryData[country]) {
+    document.getElementById("phoneCode").value = countryData[country].code;
+  }
 }
 
-function registerUser(event) {
-    event.preventDefault();
-
-    const username = document.getElementById("username").value.trim();
-    const phoneCode = document.getElementById("phoneCode").value;
-    const phone = document.getElementById("phone").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const country = document.getElementById("country").value;
-    const password = document.getElementById("password").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const terms = document.getElementById("terms").checked;
-
-    if (!username || !phone || !email || !country || !password || !confirmPassword) {
-        alert("Please complete all required fields.");
-        return;
-    }
-
-    if (password.length < 6) {
-        alert("Password must contain at least 6 characters.");
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        alert("Passwords do not match.");
-        return;
-    }
-
-    if (!terms) {
-        alert("Please accept the Terms and Privacy Policy.");
-        return;
-    }
-
-    const selectedCountry = countryData[country] || {
-        currency: "USD",
-        flag: "🌍"
-    };
-
-    const user = {
-        username: username,
-        phone: phoneCode + phone,
-        email: email,
-        country: country,
-        currency: selectedCountry.currency,
-        flag: selectedCountry.flag
-    };
-
-    localStorage.setItem("novaearnUser", JSON.stringify(user));
-
-    alert("Account created successfully! Welcome to NOVAEARN.");
-
-    window.location.href = "dashboard.html";
+function showFormMessage(message, type) {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "message " + type;
 }
+
+async function registerUser(event) {
+  event.preventDefault();
+
+  const client = window.novaearnSupabase;
+  const button = document.querySelector(".create-btn");
+  if (!client) {
+    showFormMessage("Connection could not be established. Please refresh and try again.", "error");
+    return;
+  }
+
+  const username = document.getElementById("username").value.trim();
+  const phoneCode = document.getElementById("phoneCode").value;
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const country = document.getElementById("country").value;
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (username.length < 3) {
+    showFormMessage("Your username must contain at least 3 characters.", "error");
+    return;
+  }
+  if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+    showFormMessage("Use only letters, numbers and underscores in your username.", "error");
+    return;
+  }
+  if (!phone || !email || !country) {
+    showFormMessage("Please complete all required fields.", "error");
+    return;
+  }
+  if (password.length < 8) {
+    showFormMessage("Password must contain at least 8 characters.", "error");
+    return;
+  }
+  if (password !== confirmPassword) {
+    showFormMessage("Passwords do not match.", "error");
+    return;
+  }
+  if (!document.getElementById("terms").checked) {
+    showFormMessage("Please accept the Terms and Privacy Policy.", "error");
+    return;
+  }
+
+  const selectedCountry = countryData[country] || { currency: "USD", flag: "🌍" };
+  const fullPhone = phoneCode + phone.replace(/^0+/, "");
+  button.disabled = true;
+  button.textContent = "Creating your account…";
+  showFormMessage("Creating your secure account…", "success");
+
+  try {
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname.replace(/register\.html$/, "dashboard.html"),
+        data: {
+          username,
+          phone: fullPhone,
+          country,
+          currency: selectedCountry.currency
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showFormMessage("Account created! Taking you to your dashboard…", "success");
+      window.location.href = "dashboard.html";
+      return;
+    }
+
+    showFormMessage("Registration received! Check your email and click the confirmation link before logging in.", "success");
+    button.disabled = false;
+    button.textContent = "Create My NOVAEARN Account 🚀";
+  } catch (error) {
+    console.error("NOVAEARN registration error:", error);
+    let message = error.message || "Registration failed. Please try again.";
+    if (/duplicate key|profiles_username_lower_unique|already exists/i.test(message)) {
+      message = "That username is already taken. Please choose another one.";
+    }
+    showFormMessage(message, "error");
+    button.disabled = false;
+    button.textContent = "Create My NOVAEARN Account 🚀";
+  }
+}
+
+document.getElementById("country").addEventListener("change", updateCountry);
 </script>
 </body>
 </html>

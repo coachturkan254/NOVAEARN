@@ -613,19 +613,19 @@
 
         <form id="loginForm">
 
-          <!-- USERNAME / EMAIL -->
+          <!-- EMAIL ADDRESS -->
 
           <div class="field">
 
             <label for="loginIdentity">
-              Username or Email
+              Email Address
             </label>
 
             <input
               type="text"
               id="loginIdentity"
               name="loginIdentity"
-              placeholder="Enter username or email"
+              placeholder="Enter your registered email"
               autocomplete="username"
               required
             >
@@ -739,110 +739,66 @@
   </main>
 
 
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+function toggleLoginPassword() {
+  const password = document.getElementById("loginPassword");
+  const button = document.getElementById("passwordToggle");
+  const showing = password.type === "password";
+  password.type = showing ? "text" : "password";
+  button.textContent = showing ? "Hide" : "Show";
+}
 
-    /* SHOW / HIDE PASSWORD */
+function setLoginMessage(message, type) {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "message " + type;
+}
 
-    function toggleLoginPassword() {
+function forgotPassword(event) {
+  event.preventDefault();
+  setLoginMessage("Password recovery will be enabled after we add the secure password-reset page. Please contact support if you are locked out.", "success");
+}
 
-      const password =
-        document.getElementById("loginPassword");
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const client = window.novaearnSupabase;
+  const email = document.getElementById("loginIdentity").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const button = document.querySelector(".login-btn");
 
-      const button =
-        document.getElementById("passwordToggle");
+  if (!client) {
+    setLoginMessage("Connection could not be established. Please refresh and try again.", "error");
+    return;
+  }
+  if (!email || !password) {
+    setLoginMessage("Enter your email address and password.", "error");
+    return;
+  }
 
-      if (password.type === "password") {
+  button.disabled = true;
+  button.textContent = "Signing in…";
+  setLoginMessage("Checking your account…", "success");
 
-        password.type = "text";
-
-        button.textContent = "Hide";
-
-      } else {
-
-        password.type = "password";
-
-        button.textContent = "Show";
-
-      }
-
+  try {
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    setLoginMessage("Login successful. Opening your dashboard…", "success");
+    window.location.href = "dashboard.html";
+  } catch (error) {
+    console.error("NOVAEARN login error:", error);
+    let message = error.message || "Login failed. Please try again.";
+    if (/email not confirmed/i.test(message)) {
+      message = "Please confirm your email using the link we sent you before logging in.";
+    } else if (/invalid login credentials/i.test(message)) {
+      message = "Email or password is incorrect. Please check and try again.";
     }
-
-
-    /* FORGOT PASSWORD */
-
-    function forgotPassword(event) {
-
-      event.preventDefault();
-
-      const message =
-        document.getElementById("message");
-
-      message.className = "message success";
-
-      message.textContent =
-        "Password recovery will be connected when secure authentication is added.";
-
-    }
-
-
-    /* LOGIN FORM */
-
-    document
-      .getElementById("loginForm")
-      .addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        const identity =
-          document
-            .getElementById("loginIdentity")
-            .value
-            .trim();
-
-        const password =
-          document
-            .getElementById("loginPassword")
-            .value;
-
-        const message =
-          document.getElementById("message");
-
-
-        message.className = "message";
-
-
-        if (!identity) {
-
-          message.textContent =
-            "Please enter your username or email.";
-
-          message.classList.add("error");
-
-          return;
-
-        }
-
-
-        if (!password) {
-
-          message.textContent =
-            "Please enter your password.";
-
-          message.classList.add("error");
-
-          return;
-
-        }
-
-
-        message.textContent =
-          "Login details received. Secure authentication will be connected in the next stage.";
-
-        message.classList.add("success");
-
-      });
-
-  </script>
-
+    setLoginMessage(message, "error");
+    button.disabled = false;
+    button.textContent = "Login to NOVAEARN →";
+  }
+});
+</script>
 </body>
 </html>
