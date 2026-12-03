@@ -1820,41 +1820,36 @@ function startActivity(activity){
    SEARCH
 ========================= */
 
-function searchActivities(){
+function applyActivityFilters(){
 
-    const search =
-        document.getElementById("searchInput");
-
-    const term =
-        search.value.toLowerCase().trim();
-
-    const cards =
-        document.querySelectorAll(".activity-card");
-
+    const search = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categoryFilter");
+    const term = search ? search.value.toLowerCase().trim() : "";
+    const category = categorySelect ? categorySelect.value : "all";
+    const cards = document.querySelectorAll(".activity-card");
     let visible = 0;
 
     cards.forEach(card => {
-
-        const name =
-            card.dataset.name || "";
-
-        if(name.includes(term)){
-
-            card.style.display = "";
-
-            visible++;
-
-        }else{
-
-            card.style.display = "none";
-
-        }
-
+        const name = (card.dataset.name || "").toLowerCase();
+        const matchesSearch = !term || name.includes(term);
+        const matchesCategory = category === "all" || card.dataset.category === category;
+        const show = matchesSearch && matchesCategory;
+        card.style.display = show ? "" : "none";
+        if (show) visible++;
     });
 
-    document.getElementById("activityCount").textContent =
-        visible + (visible === 1 ? " opportunity" : " opportunities");
+    const count = document.getElementById("activityCount");
+    if (count) {
+        count.textContent = visible + (visible === 1 ? " opportunity" : " opportunities");
+    }
+}
 
+function searchActivities(){
+    applyActivityFilters();
+}
+
+function filterActivities(){
+    applyActivityFilters();
 }
 
 
@@ -1934,6 +1929,8 @@ window.addEventListener("DOMContentLoaded",function(){
     loadUser();
 
     applyCountry(getCountryCode());
+
+    applyActivityFilters();
 
 });
 
