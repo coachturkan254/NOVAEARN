@@ -157,7 +157,57 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     tasksEl.innerHTML = items.map(task=>'<div class="task-row"><div><strong>'+escapeHtml(task.title)+'</strong><span class="muted">Reward shown: '+escapeHtml(task.reward_amount ?? "—")+' '+escapeHtml(task.currency || "")+' • '+escapeHtml(task.status || "unknown")+'</span></div><span class="mode">Manual review</span></div>').join("");
   }
 
-  submissionsEl.addEventListener("click",async event=>{
+  submissionsEl.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-review]");
+  if (!button) return;
+
+  const nextStatus = button.dataset.review;
+  const submissionId = button.dataset.id;
+
+  if (!["approved", "rejected"].includes(nextStatus)) return;
+
+  const message = nextStatus === "approved"
+    ? "Approve this submission and credit its task reward to the user's wallet?"
+    : "Reject this submission?";
+
+  if (!confirm(message)) return;
+
+  button.disabled = true;
+
+  if (nextStatus === "approved") {
+    const { error } = await supabase.rpc("approve_task_submission", {
+      p_submission_id: submissionId
+    });
+
+    if (error) {
+      alert("Could not approve and credit this submission: " + error.message);
+      button.disabled = false;
+      return;
+    }
+
+    say("Submission approved and reward recorded in wallet.");
+  } else {
+    const { error } = await supabase
+      .from("task_submissions")
+      .update({
+        status: "rejected",
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: currentUser.id
+      })
+      .eq("id", submissionId)
+      .eq("status", "pending");
+
+    if (error) {
+      alert("Could not reject this submission: " + error.message);
+      button.disabled = false;
+      return;
+    }
+
+    say("Submission rejected. No wallet credit was made.");
+  }
+
+  await loadDashboard();
+});
     const button = event.target.closest("button[data-review]");
     if(!button) return;
     const nextStatus = button.dataset.review;
