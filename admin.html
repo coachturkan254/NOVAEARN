@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <main>
   <h1>Admin Dashboard</h1>
   <p class="subtitle">Review task submissions and manage the platform's task approval workflow.</p>
-  <div class="notice"><strong>Important:</strong> Approving a submission here changes its review status only. It does not add money to a user's balance. Wallet credits must be handled later through a separate secure process. Automatic approval remains disabled until each task has a reliable verification rule.</div>
+  <div class="notice"><strong>Important:</strong> Approving a pending submission records its task reward in the wallet transaction ledger through a secure server-side function. Rejected submissions are not credited. Automatic approval remains disabled until each task has a reliable verification rule.</div>
   <p id="status" role="status">Checking administrator access…</p>
   <section class="stats" aria-label="Submission statistics">
     <div class="stat"><small>Pending review</small><strong id="pendingCount">—</strong></div>
@@ -114,27 +114,53 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   }
 
   async function loadDashboard(){
+    if (!supabase) {
+      say("The secure connection did not load. Please refresh the page.");
+      return;
+    }
+
     submissionsEl.innerHTML = '<div class="empty">Loading submissions…</div>';
     tasksEl.innerHTML = '<div class="empty">Loading tasks…</div>';
-    const [subResult,taskResult] = await Promise.all([
-      supabase.from("task_submissions").select("id,task_id,user_id,submission_text,evidence_url,status,admin_note,submitted_at").order("submitted_at",{ascending:false}).limit(100),
-      supabase.from("tasks").select("id,title,reward_amount,currency,status,approval_mode").order("created_at",{ascending:false})
-    ]);
-    if(subResult.error){
-      submissionsEl.innerHTML = '<div class="empty">Could not load submissions: '+escapeHtml(subResult.error.message)+'</div>';
-      say("Administrator access is active, but submissions could not be loaded.");
+
+    try {
+      const [subResult, taskResult] = await Promise.all([
+        supabase.from("task_submissions")
+          .select("id,task_id,user_id,submission_text,evidence_url,status,admin_note,submitted_at")
+          .order("submitted_at", { ascending: false })
+          .limit(100),
+        supabase.from("tasks")
+          .select("id,title,reward_amount,currency,status,approval_mode")
+          .order("created_at", { ascending: false })
+      ]);
+
+      if (subResult.error) {
+        submissionsEl.innerHTML = '<div class="empty">Could not load submissions: ' + escapeHtml(subResult.error.message) + '</div>';
+        document.getElementById("pendingCount").textContent = "—";
+        document.getElementById("approvedCount").textContent = "—";
+        document.getElementById("rejectedCount").textContent = "—";
+        say("Administrator access is active, but submissions could not be loaded.");
+      } else {
+        const submissions = subResult.data || [];
+        document.getElementById("pendingCount").textContent = submissions.filter(x => x.status === "pending").length;
+        document.getElementById("approvedCount").textContent = submissions.filter(x => x.status === "approved").length;
+        document.getElementById("rejectedCount").textContent = submissions.filter(x => x.status === "rejected").length;
+
+        const tasksForSubmissions = taskResult.error ? [] : (taskResult.data || []);
+        const taskMap = Object.fromEntries(tasksForSubmissions.map(task => [task.id, task]));
+        renderSubmissions(submissions, taskMap);
+      }
+
+      if (taskResult.error) {
+        tasksEl.innerHTML = '<div class="empty">Could not load tasks: ' + escapeHtml(taskResult.error.message) + '</div>';
+      } else {
+        renderTasks(taskResult.data || []);
+      }
+    } catch (error) {
+      const message = error && error.message ? error.message : String(error);
+      submissionsEl.innerHTML = '<div class="empty">An unexpected error occurred while loading submissions: ' + escapeHtml(message) + '</div>';
+      tasksEl.innerHTML = '<div class="empty">An unexpected error occurred while loading tasks: ' + escapeHtml(message) + '</div>';
+      say("The dashboard could not finish loading. Check the connection and try Refresh.");
     }
-    if(taskResult.error){
-      tasksEl.innerHTML = '<div class="empty">Could not load tasks: '+escapeHtml(taskResult.error.message)+'</div>';
-    }
-    const submissions = subResult.data || [];
-    const tasks = taskResult.data || [];
-    const taskMap = Object.fromEntries(tasks.map(task => [task.id,task]));
-    document.getElementById("pendingCount").textContent = submissions.filter(x=>x.status==="pending").length;
-    document.getElementById("approvedCount").textContent = submissions.filter(x=>x.status==="approved").length;
-    document.getElementById("rejectedCount").textContent = submissions.filter(x=>x.status==="rejected").length;
-    renderSubmissions(submissions,taskMap);
-    renderTasks(tasks);
   }
 
   function renderSubmissions(items,taskMap){
@@ -158,77 +184,59 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   }
 
   submissionsEl.addEventListener("click", async event => {
-  const button = event.target.closest("button[data-review]");
-  if (!button) return;
-
-  const nextStatus = button.dataset.review;
-  const submissionId = button.dataset.id;
-
-  if (!["approved", "rejected"].includes(nextStatus)) return;
-
-  const message = nextStatus === "approved"
-    ? "Approve this submission and credit its task reward to the user's wallet?"
-    : "Reject this submission?";
-
-  if (!confirm(message)) return;
-
-  button.disabled = true;
-
-  if (nextStatus === "approved") {
-    const { error } = await supabase.rpc("approve_task_submission", {
-      p_submission_id: submissionId
-    });
-
-    if (error) {
-      alert("Could not approve and credit this submission: " + error.message);
-      button.disabled = false;
-      return;
-    }
-
-    say("Submission approved and reward recorded in wallet.");
-  } else {
-    const { error } = await supabase
-      .from("task_submissions")
-      .update({
-        status: "rejected",
-        reviewed_at: new Date().toISOString(),
-        reviewed_by: currentUser.id
-      })
-      .eq("id", submissionId)
-      .eq("status", "pending");
-
-    if (error) {
-      alert("Could not reject this submission: " + error.message);
-      button.disabled = false;
-      return;
-    }
-
-    say("Submission rejected. No wallet credit was made.");
-  }
-
-  await loadDashboard();
-});
     const button = event.target.closest("button[data-review]");
-    if(!button) return;
+    if (!button) return;
+
     const nextStatus = button.dataset.review;
     const submissionId = button.dataset.id;
-    if(!["approved","rejected"].includes(nextStatus) || !confirm("Are you sure you want to mark this submission as "+nextStatus+"? This will not credit a wallet.")) return;
+
+    if (!["approved", "rejected"].includes(nextStatus)) return;
+
+    const message = nextStatus === "approved"
+      ? "Approve this submission and credit its task reward to the user's wallet?"
+      : "Reject this submission?";
+
+    if (!confirm(message)) return;
+
     button.disabled = true;
-    const {error} = await supabase.from("task_submissions").update({
-      status:nextStatus,
-      reviewed_at:new Date().toISOString(),
-      reviewed_by:currentUser.id
-    }).eq("id",submissionId).eq("status","pending");
-    if(error){
-      alert("Could not update this submission: "+error.message);
-      button.disabled = false;
-      return;
+
+    if (nextStatus === "approved") {
+      const { error } = await supabase.rpc("approve_task_submission", {
+        p_submission_id: submissionId
+      });
+
+      if (error) {
+        alert("Could not approve and credit this submission: " + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      say("Submission approved and reward recorded in wallet.");
+    } else {
+      const { error } = await supabase
+        .from("task_submissions")
+        .update({
+          status: "rejected",
+          reviewed_at: new Date().toISOString(),
+          reviewed_by: currentUser.id
+        })
+        .eq("id", submissionId)
+        .eq("status", "pending");
+
+      if (error) {
+        alert("Could not reject this submission: " + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      say("Submission rejected. No wallet credit was made.");
     }
-    say("Submission marked "+nextStatus+". No wallet credit was made.");
+
     await loadDashboard();
   });
 
-  document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
+  document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
   document.getElementById("logoutBtn").addEventListener("click",async()=>{
     const {error} = await supabase.auth.signOut();
     if(error){say("Could not log out: "+error.message);return;}
