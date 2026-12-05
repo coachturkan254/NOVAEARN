@@ -998,9 +998,9 @@
     <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
 
     <div class="brand">
-      <div class="brand-mark">H</div>
+      <div class="brand-mark">N</div>
       <div>
-        HELAWAVE
+        NOVAEARN
         <small>Earn · Grow · Achieve</small>
       </div>
     </div>
@@ -1038,8 +1038,8 @@
         <div class="avatar" id="avatarLetter">H</div>
 
         <div class="profile-info">
-          <strong data-username>HELAWAVE User</strong>
-         <small>● HELAWAVE Member</small>
+          <strong data-username>NOVAEARN User</strong>
+         <small>● NOVAEARN Member</small>
         </div>
 
       </div>
@@ -1149,7 +1149,7 @@
         <div>
 
           <h1>
-            Good evening, <span data-username>HELAWAVE User</span>! 👋
+            Good evening, <span data-username>NOVAEARN User</span>! 👋
           </h1>
 
           <p>
@@ -1524,7 +1524,7 @@
 <script>
 
     /* ==============================
-       HELAWAVE DASHBOARD
+       NOVAEARN DASHBOARD
     ============================== */
 
     const supabaseClient = window.novaearnSupabase;
@@ -1630,7 +1630,7 @@
         .eq("id", sessionData.session.user.id)
         .single();
       if (profileError || !profile) {
-        console.error("Could not load HELAWAVE profile:", profileError);
+        console.error("Could not load NOVAEARN profile:", profileError);
         alert("Your account profile could not be loaded. Please contact support.");
         await supabaseClient.auth.signOut();
         window.location.href = "login.html";
@@ -1681,7 +1681,7 @@
       const info = getCountryInfo(user.country);
 
       document.querySelectorAll("[data-username]").forEach(element => {
-        element.textContent = user.username || "HELAWAVE User";
+        element.textContent = user.username || "NOVAEARN User";
       });
 
       document.querySelectorAll("[data-flag]").forEach(element => {
@@ -1739,7 +1739,7 @@
         element.textContent = info.currency;
       });
 
-      localStorage.setItem("helawaveCountry", country);
+      localStorage.setItem("novaearnCountry", country);
 
       const { error } = await supabaseClient
         .from("profiles")
@@ -1764,7 +1764,7 @@
       const lightMode = document.body.classList.contains("light");
 
       localStorage.setItem(
-        "helawaveTheme",
+        "novaearnTheme",
         lightMode ? "light" : "dark"
       );
 
@@ -1953,7 +1953,7 @@
     ============================== */
 
     window.addEventListener("DOMContentLoaded", async () => {
-      const savedTheme = localStorage.getItem("helawaveTheme");
+      const savedTheme = localStorage.getItem("novaearnTheme");
 
       if (savedTheme === "light") {
         document.body.classList.add("light");
