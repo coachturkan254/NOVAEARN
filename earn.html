@@ -1107,18 +1107,27 @@ document.getElementById("submissionForm").addEventListener("submit",async event=
   if(evidenceUrl){try{const parsed=new URL(evidenceUrl);if(!["http:","https:"].includes(parsed.protocol))throw new Error("Invalid protocol");}catch(_){status.textContent="Please enter a valid http or https evidence link, or leave it blank.";return;}}
   button.disabled=true;status.textContent="Sending your submission...";
   try{
-    const {error}=await supabaseClient.from("task_submissions").insert({
-      task_id:selectedTaskId,
-      user_id:user.id,
-      submission_text:submissionText,
-      evidence_url:evidenceUrl||null,
-      status:"pending"
-    });
-    if(error)throw error;
-    status.textContent="Submission received! It is now pending review.";
-    document.getElementById("submissionText").value="";
-    document.getElementById("evidenceUrl").value="";
-    setTimeout(closeSubmissionForm,1400);
+    
+const {data,error}=await supabaseClient.rpc(
+  "submit_task_automatically",
+  {
+    p_task_id:selectedTaskId,
+    p_submission_text:submissionText,
+    p_evidence_url:evidenceUrl||null
+  }
+);
+
+if(error)throw error;
+
+status.textContent =
+  "Task approved! You earned " +
+  data.reward + " " + data.currency +
+  ". Your earnings have been updated.";
+
+document.getElementById("submissionText").value="";
+document.getElementById("evidenceUrl").value="";
+setTimeout(closeSubmissionForm,1800);
+
   }catch(error){
     console.error("Task submission failed:",error);
     status.textContent="We could not send your submission. Please check your connection and try again.";
