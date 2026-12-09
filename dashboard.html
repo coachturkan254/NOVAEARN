@@ -1174,7 +1174,7 @@
         <div class="card-top">
 
           <span class="card-label">
-            Total Balance
+            Available Balance
           </span>
 
           <span class="card-icon">
@@ -1583,11 +1583,33 @@
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
       const isCredit = row => Number(row.amount || 0) > 0;
-      const total = walletTotal(walletTransactions, currency);
-      const today = walletTotal(walletTransactions, currency, row => isCredit(row) && new Date(row.created_at) >= todayStart);
-      const week = walletTotal(walletTransactions, currency, row => isCredit(row) && new Date(row.created_at) >= weekStart);
-      const earned = walletTotal(walletTransactions, currency, isCredit);
 
+const isReferral = row =>
+  row.transaction_type === "referral_reward";
+
+const total = walletTotal(
+  walletTransactions,
+  currency,
+  row => isCredit(row) && isReferral(row)
+);
+
+const today = walletTotal(
+  walletTransactions,
+  currency,
+  row => isCredit(row) && new Date(row.created_at) >= todayStart
+);
+
+const week = walletTotal(
+  walletTransactions,
+  currency,
+  row => isCredit(row) && new Date(row.created_at) >= weekStart
+);
+
+const earned = walletTotal(
+  walletTransactions,
+  currency,
+  isCredit
+);
       document.getElementById("totalBalance").textContent = money(total, currency);
       document.getElementById("todayBalance").textContent = money(today, currency);
       document.getElementById("weekBalance").textContent = money(week, currency);
