@@ -21,6 +21,62 @@ const client=window.novaearnSupabase,currencies={Kenya:"KES",Ghana:"GHS",Cameroo
 function showStatus(text,type){const box=document.getElementById("status");box.textContent=text;box.className="status "+type}
 function setCurrency(){document.getElementById("currency").value=currencies[document.getElementById("country").value]||""}
 async function loadProfile(){
+  if(!client){
+    showStatus("Account service did not load. Refresh and try again.","error");
+    return;
+  }
+
+  const {data:s,error:se}=await client.auth.getSession();
+
+  if(se||!s.session){
+    location.replace("login.html");
+    return;
+  }
+
+  currentUser=s.session.user;
+
+  const {data:p,error}=await client
+    .from("profiles")
+    .select("id,username,phone,country,currency,created_at,account_status")
+    .eq("id",currentUser.id)
+    .single();
+
+  if(error||!p){
+    console.error(error);
+    showStatus("We could not load your profile. Please contact support.","error");
+    await client.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  const status=String(p.account_status||"").toLowerCase();
+
+  if(status!=="active"){
+    await client.auth.signOut();
+
+    const messages={
+      pending:"Your account is awaiting activation.",
+      suspended:"Your account has been suspended. Please contact support.",
+      deleted:"This account has been deactivated."
+    };
+
+    alert(messages[status]||"Your account is not active.");
+    location.replace("login.html");
+    return;
+  }
+
+  document.getElementById("username").value=p.username||"";
+  document.getElementById("email").value=currentUser.email||"";
+  document.getElementById("phone").value=p.phone||"";
+
+  document.getElementById("country").value=
+    currencies[p.country]?p.country:"Kenya";
+
+  setCurrency();
+
+  document.getElementById("avatar").textContent=
+    (p.username||"N").charAt(0).toUpperCase();
+}{
  if(!client){showStatus("Account service did not load. Refresh and try again.","error");return}
  const {data:s,error:se}=await client.auth.getSession();if(se||!s.session){location.replace("login.html");return}currentUser=s.session.user;
  const {data:p,error}=await client.from("profiles").select("id,username,phone,country,currency,created_at").eq("id",currentUser.id).single();
