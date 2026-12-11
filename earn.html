@@ -1077,6 +1077,64 @@ async function loadTasks(){
   catch(error){console.error("Could not load NOVAEARN tasks:",error);grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks right now. Please refresh the page and try again.</p>';document.getElementById("activityCount").textContent="Tasks unavailable";}
 }
 async function loadAuthenticatedUser(){
+  if(!supabaseClient){
+    window.location.href="login.html";
+    return false;
+  }
+
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+
+  if(sessionError||!sessionData.session){
+    window.location.href="login.html";
+    return false;
+  }
+
+  const {data:profile,error:profileError}=await supabaseClient
+    .from("profiles")
+    .select("id,username,phone,country,currency,created_at,account_status")
+    .eq("id",sessionData.session.user.id)
+    .single();
+
+  if(profileError||!profile){
+    console.error("Could not load NOVAEARN profile:",profileError);
+    alert("Your account profile could not be loaded. Please sign in again.");
+    await supabaseClient.auth.signOut();
+    window.location.href="login.html";
+    return false;
+  }
+
+  const accountStatus=String(profile.account_status||"").toLowerCase();
+
+  if(accountStatus!=="active"){
+    await supabaseClient.auth.signOut();
+
+    const messages={
+      pending:"Your account is awaiting activation.",
+      suspended:"Your account has been suspended. Please contact support.",
+      deleted:"This account has been deactivated."
+    };
+
+    alert(messages[accountStatus]||"Your account is not active.");
+    window.location.href="login.html";
+    return false;
+  }
+
+  user=profile;
+  const username=user.username||"User";
+
+  document.getElementById("profileUsername").textContent=username;
+  document.getElementById("welcomeUsername").textContent=username;
+  document.getElementById("avatar").textContent=username.charAt(0).toUpperCase();
+
+  const info=Object.values(countryInfo).find(item=>item.country===user.country)||countryInfo.KE;
+
+  document.getElementById("topFlag").textContent=info.flag;
+  document.getElementById("largeFlag").textContent=info.flag;
+  document.getElementById("currencyLabel").textContent=user.currency||info.currency;
+  document.getElementById("countrySelect").value=Object.keys(countryInfo).find(code=>countryInfo[code].country===user.country)||"KE";
+
+  return true;
+}{
   if(!supabaseClient){window.location.href="login.html";return false;}
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError||!sessionData.session){window.location.href="login.html";return false;}
