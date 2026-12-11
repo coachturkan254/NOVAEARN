@@ -1642,7 +1642,59 @@ const earned = walletTotal(
       drawChart();
     }
 
-    async function loadAuthenticatedUser() {
+    
+async function loadAuthenticatedUser() {
+  if (!supabaseClient) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("id, username, phone, country, currency, created_at, account_status")
+    .eq("id", sessionData.session.user.id)
+    .single();
+
+  if (profileError || !profile) {
+    console.error("Could not load NOVAEARN profile:", profileError);
+    alert("Your account profile could not be loaded. Please contact support.");
+    await supabaseClient.auth.signOut();
+    window.location.href = "login.html";
+    return;
+  }
+
+  const accountStatus = String(profile.account_status || "").toLowerCase();
+
+  if (accountStatus !== "active") {
+    await supabaseClient.auth.signOut();
+
+    const messages = {
+      pending: "Your account is awaiting activation.",
+      suspended: "Your account has been suspended. Please contact support.",
+      deleted: "This account has been deactivated."
+    };
+
+    alert(messages[accountStatus] || "Your account is not active.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  user = profile;
+  walletCurrency = profile.currency || getCountryInfo(profile.country).currency || "KES";
+  authReady = true;
+
+  loadUserInformation();
+  await loadWalletTransactions();
+}
+
       if (!supabaseClient) { window.location.href = "login.html"; return; }
       const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
       if (sessionError || !sessionData.session) { window.location.href = "login.html"; return; }
