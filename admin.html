@@ -1,230 +1,766 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVAEARN — Admin Dashboard</title>
+
 <style>
-:root{--bg:#06142f;--panel:#0b2147;--panel2:#102b59;--border:rgba(74,137,255,.25);--text:#f5f8ff;--muted:#91a4c7;--blue:#1769ff;--purple:#7b35ff;--green:#13d58a;--gold:#ffbd32;--red:#ff5c7c}
+:root{
+  --bg:#06142f;
+  --panel:#0b2147;
+  --panel2:#102b59;
+  --border:rgba(74,137,255,.25);
+  --text:#f5f8ff;
+  --muted:#91a4c7;
+  --blue:#1769ff;
+  --purple:#7b35ff;
+  --green:#13d58a;
+  --gold:#ffbd32;
+  --red:#ff5c7c;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 10% 0%,rgba(23,105,255,.16),transparent 30%),var(--bg);color:var(--text);min-height:100vh}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 5%;background:rgba(4,17,40,.92);border-bottom:1px solid var(--border)}
-.brand{font-size:20px;font-weight:900;letter-spacing:.5px}.brand span{color:#00d9ff}
+body{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:radial-gradient(circle at 10% 0%,rgba(23,105,255,.16),transparent 30%),var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:18px 5%;
+  background:rgba(4,17,40,.92);
+  border-bottom:1px solid var(--border);
+}
+.brand{font-size:20px;font-weight:900;letter-spacing:.5px}
+.brand span{color:#00d9ff}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-button,.linkbtn{border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:#102b59;color:white;font-weight:700;cursor:pointer;text-decoration:none}
-button.primary{background:linear-gradient(135deg,var(--blue),var(--purple));border:0}
-button.danger{background:rgba(255,92,124,.12);border-color:rgba(255,92,124,.4);color:#ff9caf}
+button,.linkbtn{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 14px;
+  background:#102b59;
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+  text-decoration:none;
+}
+button.primary{
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  border:0;
+}
+button.activate{
+  background:rgba(19,213,138,.13);
+  border-color:rgba(19,213,138,.45);
+  color:#6ff0bd;
+}
+button.danger{
+  background:rgba(255,92,124,.12);
+  border-color:rgba(255,92,124,.4);
+  color:#ff9caf;
+}
 button:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1180px;margin:0 auto;padding:34px 22px}
 h1{font-size:clamp(27px,4vw,38px);margin-bottom:8px}
 .subtitle{color:var(--muted);line-height:1.6;margin-bottom:25px}
-.notice{padding:15px 17px;border:1px solid rgba(255,189,50,.35);background:rgba(255,189,50,.08);border-radius:13px;color:#ffe0a0;line-height:1.55;margin-bottom:24px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:26px}
-.stat,.panel{background:rgba(11,33,71,.88);border:1px solid var(--border);border-radius:17px;padding:20px}
-.stat small{color:var(--muted);display:block;margin-bottom:8px}.stat strong{font-size:28px}
+.notice{
+  padding:15px 17px;
+  border:1px solid rgba(255,189,50,.35);
+  background:rgba(255,189,50,.08);
+  border-radius:13px;
+  color:#ffe0a0;
+  line-height:1.55;
+  margin-bottom:24px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:26px;
+}
+.stat,.panel{
+  background:rgba(11,33,71,.88);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:20px;
+}
+.stat small{color:var(--muted);display:block;margin-bottom:8px}
+.stat strong{font-size:28px}
 .panel{margin-bottom:22px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
 .panel h2{font-size:20px}
 .muted{color:var(--muted);font-size:13px;line-height:1.5}
 #status{margin:0 0 18px;color:var(--muted);min-height:20px}
-.submission{padding:17px 0;border-top:1px solid rgba(255,255,255,.08)}
-.submission:first-child{border-top:0;padding-top:0}
-.sub-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+.submission,.account{
+  padding:17px 0;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.submission:first-child,.account:first-child{
+  border-top:0;
+  padding-top:0;
+}
+.sub-top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:9px;
+}
 .sub-top strong{font-size:16px}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:rgba(255,189,50,.12);color:var(--gold);font-size:11px;font-weight:800;text-transform:uppercase}
-.details{color:var(--muted);font-size:13px;margin:6px 0 10px;line-height:1.5}
-.answer{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(4,17,40,.55);border-radius:10px;padding:12px;line-height:1.55;font-size:14px;margin:10px 0}
-.sub-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}
-.task-row{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:13px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pill{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:rgba(255,189,50,.12);
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+.details{
+  color:var(--muted);
+  font-size:13px;
+  margin:6px 0 10px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.answer{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:rgba(4,17,40,.55);
+  border-radius:10px;
+  padding:12px;
+  line-height:1.55;
+  font-size:14px;
+  margin:10px 0;
+}
+.sub-actions{
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.empty{
+  padding:22px;
+  text-align:center;
+  color:var(--muted);
+  border:1px dashed var(--border);
+  border-radius:12px;
+}
+.task-row{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  align-items:center;
+  padding:13px 0;
+  border-top:1px solid rgba(255,255,255,.08);
+}
 .task-row:first-of-type{border-top:0}
 .task-row strong{display:block;margin-bottom:4px}
 .mode{color:var(--gold);font-size:12px;font-weight:800}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:650px){.stats{grid-template-columns:1fr}.topbar{padding:15px 18px}main{padding:25px 15px}.stat{padding:16px}}
+.account-name{font-size:17px;font-weight:800}
+.account-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
+@media(max-width:650px){
+  .stats{grid-template-columns:1fr}
+  .topbar{padding:15px 18px}
+  main{padding:25px 15px}
+  .stat{padding:16px}
+}
 </style>
 </head>
+
 <body>
+
 <header class="topbar">
-  <div class="brand">NOVA<span>EARN</span> <small style="font-size:10px;color:#91a4c7;font-weight:600">ADMIN</small></div>
+  <div class="brand">
+    NOVA<span>EARN</span>
+    <small style="font-size:10px;color:#91a4c7;font-weight:600">ADMIN</small>
+  </div>
+
   <div class="actions">
     <a class="linkbtn" href="dashboard.html">← User Dashboard</a>
     <button id="refreshBtn" type="button">Refresh</button>
     <button id="logoutBtn" type="button">Log out</button>
   </div>
 </header>
+
 <main>
+
   <h1>Admin Dashboard</h1>
-  <p class="subtitle">Review task submissions and manage the platform's task approval workflow.</p>
-  <div class="notice"><strong>Important:</strong> Approving a pending submission records its task reward in the wallet transaction ledger through a secure server-side function. Rejected submissions are not credited. Automatic approval remains disabled until each task has a reliable verification rule.</div>
+  <p class="subtitle">
+    Manage member activations and review the platform's task submissions.
+  </p>
+
+  <div class="notice">
+    <strong>Payment confirmation:</strong>
+    Only activate a member after you have independently confirmed their activation payment.
+    Activating a referred member may credit the sponsor's configured referral reward.
+    The referral reward is recorded only once.
+  </div>
+
   <p id="status" role="status">Checking administrator access…</p>
+
   <section class="stats" aria-label="Submission statistics">
-    <div class="stat"><small>Pending review</small><strong id="pendingCount">—</strong></div>
-    <div class="stat"><small>Approved</small><strong id="approvedCount">—</strong></div>
-    <div class="stat"><small>Rejected</small><strong id="rejectedCount">—</strong></div>
+    <div class="stat">
+      <small>Pending review</small>
+      <strong id="pendingCount">—</strong>
+    </div>
+    <div class="stat">
+      <small>Approved</small>
+      <strong id="approvedCount">—</strong>
+    </div>
+    <div class="stat">
+      <small>Rejected</small>
+      <strong id="rejectedCount">—</strong>
+    </div>
   </section>
+
+  <!-- ACCOUNT ACTIVATION -->
   <section class="panel">
-    <div class="panel-head"><h2>Submission Review Queue</h2><span class="muted">Newest submissions first</span></div>
-    <div id="submissions"><div class="empty">Loading submissions…</div></div>
+    <div class="panel-head">
+      <h2>Pending Account Activations</h2>
+      <span class="muted">Verify payment before activating</span>
+    </div>
+
+    <div id="accounts">
+      <div class="empty">Loading pending accounts…</div>
+    </div>
   </section>
+
+  <!-- TASK SUBMISSION REVIEW -->
   <section class="panel">
-    <div class="panel-head"><h2>Task Approval Settings</h2><span class="muted">Current task modes</span></div>
-    <p class="muted" style="margin-bottom:12px">Tasks stay in manual review for now. We will only enable automatic approval after a task has a server-side verification rule that can reliably check completion.</p>
-    <div id="tasks"><div class="empty">Loading tasks…</div></div>
+    <div class="panel-head">
+      <h2>Submission Review Queue</h2>
+      <span class="muted">Newest submissions first</span>
+    </div>
+
+    <div id="submissions">
+      <div class="empty">Loading submissions…</div>
+    </div>
   </section>
+
+  <!-- TASK SETTINGS -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Task Approval Settings</h2>
+      <span class="muted">Current task modes</span>
+    </div>
+
+    <p class="muted" style="margin-bottom:12px">
+      This section displays the task settings currently stored in the database.
+    </p>
+
+    <div id="tasks">
+      <div class="empty">Loading tasks…</div>
+    </div>
+  </section>
+
 </main>
-<footer>NOVAEARN Admin • Keep your login secure. Never share your password or private database keys.</footer>
+
+<footer>
+  NOVAEARN Admin • Keep your login secure.
+  Never share your password or private database keys.
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+
 <script>
 (function(){
+
   const supabase = window.novaearnSupabase;
+
   const statusEl = document.getElementById("status");
+  const accountsEl = document.getElementById("accounts");
   const submissionsEl = document.getElementById("submissions");
   const tasksEl = document.getElementById("tasks");
+
   let currentUser = null;
 
   function escapeHtml(value){
-    return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[ch]));
   }
-  function say(message){ statusEl.textContent = message; }
+
+  function say(message){
+    statusEl.textContent = message;
+  }
 
   async function requireAdmin(){
-    if(!supabase){ say("The secure connection did not load. Please refresh the page."); return false; }
+
+    if(!supabase){
+      say("The secure connection did not load. Please refresh the page.");
+      return false;
+    }
+
     const {data:{user},error} = await supabase.auth.getUser();
+
     if(error || !user){
       window.location.replace("login.html");
       return false;
     }
+
     currentUser = user;
+
     const {data:adminRow,error:adminError} = await supabase
-      .from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id",user.id)
+      .maybeSingle();
+
     if(adminError){
       say("Could not verify administrator access: " + adminError.message);
-      submissionsEl.innerHTML = '<div class="empty">Administrator verification failed. Check the admin_users table and its SELECT policy.</div>';
+      accountsEl.innerHTML =
+        '<div class="empty">Administrator verification failed.</div>';
       return false;
     }
+
     if(!adminRow){
       say("Access denied. This account is not registered as an administrator.");
-      submissionsEl.innerHTML = '<div class="empty">You do not have permission to view this page.</div>';
+      accountsEl.innerHTML =
+        '<div class="empty">You do not have permission to view this page.</div>';
       return false;
     }
+
     say("Administrator access confirmed for " + (user.email || "your account") + ".");
     return true;
   }
 
+
+  // LOAD PENDING ACCOUNTS
+  async function loadPendingAccounts(){
+
+    accountsEl.innerHTML =
+      '<div class="empty">Loading pending accounts…</div>';
+
+    const {data,error} = await supabase.rpc(
+      "admin_list_pending_accounts"
+    );
+
+    if(error){
+      accountsEl.innerHTML =
+        '<div class="empty">Could not load accounts: ' +
+        escapeHtml(error.message) + '</div>';
+      return;
+    }
+
+    renderAccounts(data || []);
+  }
+
+
+  // DISPLAY PENDING ACCOUNTS
+  function renderAccounts(items){
+
+    if(!items.length){
+      accountsEl.innerHTML =
+        '<div class="empty">There are no pending accounts.</div>';
+      return;
+    }
+
+    accountsEl.innerHTML = items.map(account => {
+
+      return `
+        <article class="account">
+
+          <div class="sub-top">
+            <strong class="account-name">
+              ${escapeHtml(account.username || "Unnamed member")}
+            </strong>
+
+            <span class="pill">Pending</span>
+          </div>
+
+          <p class="details">
+            Phone: ${escapeHtml(account.phone || "Not provided")}<br>
+            Country: ${escapeHtml(account.country || "Not provided")}<br>
+            Currency: ${escapeHtml(account.currency || "Not provided")}<br>
+            Registered: ${escapeHtml(
+              account.created_at
+                ? new Date(account.created_at).toLocaleString()
+                : "Unknown"
+            )}<br>
+            Account ID: ${escapeHtml(account.user_id)}
+          </p>
+
+          <div class="account-actions">
+            <button
+              class="activate"
+              type="button"
+              data-activate="${escapeHtml(account.user_id)}"
+            >
+              Activate account
+            </button>
+          </div>
+
+        </article>
+      `;
+
+    }).join("");
+  }
+
+
+  // LOAD EXISTING DASHBOARD DATA
   async function loadDashboard(){
-    if (!supabase) {
+
+    if(!supabase){
       say("The secure connection did not load. Please refresh the page.");
       return;
     }
 
-    submissionsEl.innerHTML = '<div class="empty">Loading submissions…</div>';
-    tasksEl.innerHTML = '<div class="empty">Loading tasks…</div>';
+    submissionsEl.innerHTML =
+      '<div class="empty">Loading submissions…</div>';
 
-    try {
-      const [subResult, taskResult] = await Promise.all([
+    tasksEl.innerHTML =
+      '<div class="empty">Loading tasks…</div>';
+
+    await loadPendingAccounts();
+
+    try{
+
+      const [subResult,taskResult] = await Promise.all([
+
         supabase.from("task_submissions")
           .select("id,task_id,user_id,submission_text,evidence_url,status,admin_note,submitted_at")
-          .order("submitted_at", { ascending: false })
+          .order("submitted_at",{ascending:false})
           .limit(100),
+
         supabase.from("tasks")
           .select("id,title,reward_amount,currency,status,approval_mode")
-          .order("created_at", { ascending: false })
+          .order("created_at",{ascending:false})
+
       ]);
 
-      if (subResult.error) {
-        submissionsEl.innerHTML = '<div class="empty">Could not load submissions: ' + escapeHtml(subResult.error.message) + '</div>';
+      if(subResult.error){
+
+        submissionsEl.innerHTML =
+          '<div class="empty">Could not load submissions: ' +
+          escapeHtml(subResult.error.message) + '</div>';
+
         document.getElementById("pendingCount").textContent = "—";
         document.getElementById("approvedCount").textContent = "—";
         document.getElementById("rejectedCount").textContent = "—";
+
         say("Administrator access is active, but submissions could not be loaded.");
-      } else {
+
+      }else{
+
         const submissions = subResult.data || [];
-        document.getElementById("pendingCount").textContent = submissions.filter(x => x.status === "pending").length;
-        document.getElementById("approvedCount").textContent = submissions.filter(x => x.status === "approved").length;
-        document.getElementById("rejectedCount").textContent = submissions.filter(x => x.status === "rejected").length;
 
-        const tasksForSubmissions = taskResult.error ? [] : (taskResult.data || []);
-        const taskMap = Object.fromEntries(tasksForSubmissions.map(task => [task.id, task]));
-        renderSubmissions(submissions, taskMap);
+        document.getElementById("pendingCount").textContent =
+          submissions.filter(x => x.status === "pending").length;
+
+        document.getElementById("approvedCount").textContent =
+          submissions.filter(x => x.status === "approved").length;
+
+        document.getElementById("rejectedCount").textContent =
+          submissions.filter(x => x.status === "rejected").length;
+
+        const tasksForSubmissions =
+          taskResult.error ? [] : (taskResult.data || []);
+
+        const taskMap = Object.fromEntries(
+          tasksForSubmissions.map(task => [task.id,task])
+        );
+
+        renderSubmissions(submissions,taskMap);
       }
 
-      if (taskResult.error) {
-        tasksEl.innerHTML = '<div class="empty">Could not load tasks: ' + escapeHtml(taskResult.error.message) + '</div>';
-      } else {
+      if(taskResult.error){
+
+        tasksEl.innerHTML =
+          '<div class="empty">Could not load tasks: ' +
+          escapeHtml(taskResult.error.message) + '</div>';
+
+      }else{
+
         renderTasks(taskResult.data || []);
+
       }
-    } catch (error) {
-      const message = error && error.message ? error.message : String(error);
-      submissionsEl.innerHTML = '<div class="empty">An unexpected error occurred while loading submissions: ' + escapeHtml(message) + '</div>';
-      tasksEl.innerHTML = '<div class="empty">An unexpected error occurred while loading tasks: ' + escapeHtml(message) + '</div>';
+
+    }catch(error){
+
+      const message =
+        error && error.message ? error.message : String(error);
+
+      submissionsEl.innerHTML =
+        '<div class="empty">Could not load submissions: ' +
+        escapeHtml(message) + '</div>';
+
+      tasksEl.innerHTML =
+        '<div class="empty">Could not load tasks: ' +
+        escapeHtml(message) + '</div>';
+
       say("The dashboard could not finish loading. Check the connection and try Refresh.");
     }
   }
 
+
+  // ACTIVATE MEMBER AND PROCESS REFERRAL REWARD
+  accountsEl.addEventListener("click",async event => {
+
+    const button = event.target.closest("button[data-activate]");
+
+    if(!button) return;
+
+    const userId = button.dataset.activate;
+
+    if(!userId) return;
+
+    const confirmed = confirm(
+      "Have you independently confirmed this member's activation payment?\n\n" +
+      "Only continue if payment has been verified.\n\n" +
+      "If this member was referred, the sponsor's configured referral reward " +
+      "will be credited automatically, exactly once."
+    );
+
+    if(!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Activating…";
+
+    const {data,error} = await supabase.rpc(
+      "admin_activate_account",
+      {
+        p_user_id:userId
+      }
+    );
+
+    if(error){
+
+      alert("Account activation failed:\n" + error.message);
+
+      button.disabled = false;
+      button.textContent = "Activate account";
+
+      return;
+    }
+
+    if(!data || data.success !== true){
+
+      alert("The database did not confirm activation.");
+
+      button.disabled = false;
+      button.textContent = "Activate account";
+
+      return;
+    }
+
+    if(data.referral_paid){
+
+      say(
+        "Account activated. Sponsor referral reward recorded: " +
+        data.reward_amount + " " + data.currency + "."
+      );
+
+      alert(
+        "Account activated successfully!\n\n" +
+        "Sponsor referral reward: " +
+        data.reward_amount + " " + data.currency
+      );
+
+    }else{
+
+      say("Account activated successfully. No referral reward was due.");
+
+      alert(
+        "Account activated successfully!\n\n" +
+        "No referral reward was due for this account."
+      );
+    }
+
+    await loadDashboard();
+  });
+
+
+  // DISPLAY SUBMISSIONS
   function renderSubmissions(items,taskMap){
-    if(!items.length){submissionsEl.innerHTML='<div class="empty">No task submissions have been received yet.</div>';return;}
-    submissionsEl.innerHTML = items.map(item=>{
+
+    if(!items.length){
+      submissionsEl.innerHTML =
+        '<div class="empty">No task submissions have been received yet.</div>';
+      return;
+    }
+
+    submissionsEl.innerHTML = items.map(item => {
+
       const task = taskMap[item.task_id] || {};
       const pending = item.status === "pending";
-      const evidence = item.evidence_url ? '<p class="details">Evidence: <a style="color:#7fb2ff" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(item.evidence_url)+'">Open evidence link</a></p>' : "";
-      return '<article class="submission"><div class="sub-top"><strong>'+escapeHtml(task.title || "Task submission")+'</strong><span class="pill">'+escapeHtml(item.status || "unknown")+'</span></div>'+
-        '<p class="details">User ID: '+escapeHtml(item.user_id)+'<br>Submitted: '+escapeHtml(item.submitted_at ? new Date(item.submitted_at).toLocaleString() : "Unknown")+'<br>Task reward shown: '+escapeHtml(task.reward_amount ?? "—")+' '+escapeHtml(task.currency || "")+'</p>'+
-        '<div class="answer">'+escapeHtml(item.submission_text || "")+'</div>'+evidence+
-        (item.admin_note ? '<p class="details">Admin note: '+escapeHtml(item.admin_note)+'</p>' : '')+
-        (pending ? '<div class="sub-actions"><button class="primary" data-review="approved" data-id="'+escapeHtml(item.id)+'">Approve submission</button><button class="danger" data-review="rejected" data-id="'+escapeHtml(item.id)+'">Reject submission</button></div>' : '')+
-        '</article>';
+
+      const evidence = item.evidence_url
+        ? '<p class="details">Evidence: <a style="color:#7fb2ff" target="_blank" rel="noopener noreferrer" href="' +
+          escapeHtml(item.evidence_url) +
+          '">Open evidence link</a></p>'
+        : "";
+
+      return `
+        <article class="submission">
+
+          <div class="sub-top">
+            <strong>${escapeHtml(task.title || "Task submission")}</strong>
+            <span class="pill">${escapeHtml(item.status || "unknown")}</span>
+          </div>
+
+          <p class="details">
+            User ID: ${escapeHtml(item.user_id)}<br>
+            Submitted: ${escapeHtml(
+              item.submitted_at
+                ? new Date(item.submitted_at).toLocaleString()
+                : "Unknown"
+            )}<br>
+            Task reward shown:
+            ${escapeHtml(task.reward_amount ?? "—")}
+            ${escapeHtml(task.currency || "")}
+          </p>
+
+          <div class="answer">
+            ${escapeHtml(item.submission_text || "")}
+          </div>
+
+          ${evidence}
+
+          ${
+            item.admin_note
+              ? '<p class="details">Admin note: ' +
+                escapeHtml(item.admin_note) + '</p>'
+              : ''
+          }
+
+          ${
+            pending
+              ? `
+                <div class="sub-actions">
+                  <button class="primary"
+                    data-review="approved"
+                    data-id="${escapeHtml(item.id)}">
+                    Approve submission
+                  </button>
+
+                  <button class="danger"
+                    data-review="rejected"
+                    data-id="${escapeHtml(item.id)}">
+                    Reject submission
+                  </button>
+                </div>
+              `
+              : ''
+          }
+
+        </article>
+      `;
+
     }).join("");
   }
 
+
+  // DISPLAY TASKS
   function renderTasks(items){
-    if(!items.length){tasksEl.innerHTML='<div class="empty">No tasks found.</div>';return;}
-    tasksEl.innerHTML = items.map(task=>'<div class="task-row"><div><strong>'+escapeHtml(task.title)+'</strong><span class="muted">Reward shown: '+escapeHtml(task.reward_amount ?? "—")+' '+escapeHtml(task.currency || "")+' • '+escapeHtml(task.status || "unknown")+'</span></div><span class="mode">Manual review</span></div>').join("");
+
+    if(!items.length){
+      tasksEl.innerHTML =
+        '<div class="empty">No tasks found.</div>';
+      return;
+    }
+
+    tasksEl.innerHTML = items.map(task => {
+
+      return `
+        <div class="task-row">
+          <div>
+            <strong>${escapeHtml(task.title)}</strong>
+            <span class="muted">
+              Reward shown:
+              ${escapeHtml(task.reward_amount ?? "—")}
+              ${escapeHtml(task.currency || "")}
+              • ${escapeHtml(task.status || "unknown")}
+            </span>
+          </div>
+          <span class="mode">
+            ${escapeHtml(task.approval_mode || "Current mode")}
+          </span>
+        </div>
+      `;
+
+    }).join("");
   }
 
-  submissionsEl.addEventListener("click", async event => {
+
+  // EXISTING TASK REVIEW CONTROLS
+  submissionsEl.addEventListener("click",async event => {
+
     const button = event.target.closest("button[data-review]");
-    if (!button) return;
+
+    if(!button) return;
 
     const nextStatus = button.dataset.review;
     const submissionId = button.dataset.id;
 
-    if (!["approved", "rejected"].includes(nextStatus)) return;
+    if(!["approved","rejected"].includes(nextStatus)) return;
 
     const message = nextStatus === "approved"
       ? "Approve this submission and credit its task reward to the user's wallet?"
       : "Reject this submission?";
 
-    if (!confirm(message)) return;
+    if(!confirm(message)) return;
 
     button.disabled = true;
 
-    if (nextStatus === "approved") {
-      const { error } = await supabase.rpc("approve_task_submission", {
-        p_submission_id: submissionId
-      });
+    if(nextStatus === "approved"){
 
-      if (error) {
+      const {error} = await supabase.rpc(
+        "approve_task_submission",
+        {
+          p_submission_id:submissionId
+        }
+      );
+
+      if(error){
+
         alert("Could not approve and credit this submission: " + error.message);
+
         button.disabled = false;
         return;
       }
 
       say("Submission approved and reward recorded in wallet.");
-    } else {
-      const { error } = await supabase
+
+    }else{
+
+      const {error} = await supabase
         .from("task_submissions")
         .update({
-          status: "rejected",
-          reviewed_at: new Date().toISOString(),
-          reviewed_by: currentUser.id
+          status:"rejected",
+          reviewed_at:new Date().toISOString(),
+          reviewed_by:currentUser.id
         })
-        .eq("id", submissionId)
-        .eq("status", "pending");
+        .eq("id",submissionId)
+        .eq("status","pending");
 
-      if (error) {
+      if(error){
+
         alert("Could not reject this submission: " + error.message);
+
         button.disabled = false;
         return;
       }
@@ -235,16 +771,38 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     await loadDashboard();
   });
 
-  document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
 
-  document.getElementById("logoutBtn").addEventListener("click",async()=>{
-    const {error} = await supabase.auth.signOut();
-    if(error){say("Could not log out: "+error.message);return;}
-    window.location.replace("login.html");
+  // REFRESH
+  document.getElementById("refreshBtn").addEventListener(
+    "click",
+    loadDashboard
+  );
+
+
+  // LOG OUT
+  document.getElementById("logoutBtn").addEventListener(
+    "click",
+    async () => {
+
+      const {error} = await supabase.auth.signOut();
+
+      if(error){
+        say("Could not log out: " + error.message);
+        return;
+      }
+
+      window.location.replace("login.html");
+    }
+  );
+
+
+  // START
+  requireAdmin().then(ok => {
+    if(ok) loadDashboard();
   });
 
-  requireAdmin().then(ok=>{if(ok) loadDashboard();});
 })();
 </script>
+
 </body>
 </html>
