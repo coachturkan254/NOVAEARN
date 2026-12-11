@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,6 +33,7 @@ button,.linkbtn{
 }
 button.primary{background:linear-gradient(135deg,var(--blue),var(--purple));border:0}
 button.activate{background:rgba(19,213,138,.13);border-color:rgba(19,213,138,.45);color:#6ff0bd}
+button.restore{background:rgba(23,105,255,.13);border-color:rgba(23,105,255,.45);color:#9fc2ff}
 button.danger{background:rgba(255,92,124,.12);border-color:rgba(255,92,124,.4);color:#ff9caf}
 button:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1180px;margin:0 auto;padding:34px 22px}
@@ -76,6 +76,11 @@ h1{font-size:clamp(27px,4vw,38px);margin-bottom:8px}
 .pill.pending{background:rgba(255,189,50,.12);color:var(--gold)}
 .details{color:var(--muted);font-size:13px;margin:6px 0 10px;line-height:1.6;overflow-wrap:anywhere}
 .account-actions,.sub-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.upline-tools{margin-top:14px;padding:13px;background:rgba(4,17,40,.4);border:1px solid var(--border);border-radius:12px}
+.upline-search{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.upline-search input{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#061a3b;color:white}
+.upline-results{margin-top:10px}
+.upline-result{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
 .answer{
   white-space:pre-wrap;overflow-wrap:anywhere;
   background:rgba(4,17,40,.55);border-radius:10px;
@@ -295,12 +300,32 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       const statusClass = ["active","pending","suspended","deleted"].includes(state)
         ? state : "";
 
-      const activateButton = state === "pending"
-        ? `<button class="activate" type="button"
-             data-activate="${escapeHtml(account.user_id)}">
-             Activate account
-           </button>`
-        : "";
+      const userId = escapeHtml(account.user_id);
+      let actionButtons = "";
+
+      if(state === "pending"){
+        actionButtons += `<button class="activate" type="button" data-activate="${userId}">Activate account</button>`;
+      }
+      if(state === "active"){
+        actionButtons += `<button class="danger" type="button" data-status-action="suspend" data-user-id="${userId}">Suspend</button>`;
+      }
+      if(state === "suspended"){
+        actionButtons += `<button class="restore" type="button" data-status-action="restore" data-user-id="${userId}">Restore</button>`;
+      }
+      if(state === "pending" || state === "suspended"){
+        actionButtons += `<button class="danger" type="button" data-delete-account="${userId}">Delete account</button>`;
+      }
+
+      const uplineTools = state === "pending" ? `
+        <div class="upline-tools">
+          <strong>Change upline</strong>
+          <p class="muted">Find an active sponsor by username or phone number.</p>
+          <div class="upline-search">
+            <input type="search" data-upline-query="${userId}" placeholder="Search active sponsor..." autocomplete="off">
+            <button type="button" data-upline-search="${userId}">Find sponsor</button>
+          </div>
+          <div class="upline-results" id="upline-results-${userId}"></div>
+        </div>` : "";
 
       return `
         <article class="account">
@@ -325,9 +350,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
             Account ID: ${escapeHtml(account.user_id)}
           </p>
 
-          ${activateButton ? `
-            <div class="account-actions">${activateButton}</div>
-          ` : ""}
+          ${actionButtons ? `<div class="account-actions">${actionButtons}</div>` : ""}
+          ${uplineTools}
         </article>
       `;
 
@@ -335,57 +359,147 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   }
 
 
-  // ACTIVATE PENDING ACCOUNT
+  // ACCOUNT MANAGEMENT ACTIONS: ACTIVATE, SUSPEND, RESTORE, DELETE, CHANGE UPLINE
   accountsEl.addEventListener("click",async event=>{
 
-    const button = event.target.closest("button[data-activate]");
-    if(!button) return;
+    const activateButton = event.target.closest("button[data-activate]");
+    if(activateButton){
+      const userId = activateButton.dataset.activate;
+      if(!confirm(
+        "Have you verified this member's activation payment?\n\n"+
+        "Only continue after confirming payment.\n\n"+
+        "Any configured referral reward will be credited to the sponsor."
+      )) return;
 
-    const userId = button.dataset.activate;
-
-    if(!confirm(
-      "Have you verified this member's activation payment?\n\n"+
-      "Only continue after confirming payment.\n\n"+
-      "Any configured referral reward will be credited to the sponsor."
-    )){
+      activateButton.disabled = true;
+      activateButton.textContent = "Activating…";
+      const {data,error} = await supabase.rpc("admin_activate_account",{p_user_id:userId});
+      if(error){
+        alert("Activation failed: "+error.message);
+        activateButton.disabled = false;
+        activateButton.textContent = "Activate account";
+        return;
+      }
+      if(!data || data.success !== true){
+        alert("The database did not confirm activation.");
+        activateButton.disabled = false;
+        activateButton.textContent = "Activate account";
+        return;
+      }
+      if(data.referral_paid){
+        alert("Account activated successfully!\n\nSponsor referral reward: "+data.reward_amount+" "+data.currency);
+      }else{
+        alert("Account activated successfully. No referral reward was due.");
+      }
+      say("Account activation completed.");
+      await loadDashboard();
       return;
     }
 
-    button.disabled = true;
-    button.textContent = "Activating…";
-
-    const {data,error} = await supabase.rpc(
-      "admin_activate_account",
-      {p_user_id:userId}
-    );
-
-    if(error){
-      alert("Activation failed: "+error.message);
-      button.disabled = false;
-      button.textContent = "Activate account";
+    const statusButton = event.target.closest("button[data-status-action]");
+    if(statusButton){
+      const action = statusButton.dataset.statusAction;
+      const userId = statusButton.dataset.userId;
+      const nextStatus = action === "suspend" ? "suspended" : "active";
+      const prompt = action === "suspend"
+        ? "Suspend this member's account?"
+        : "Restore this member's account?";
+      if(!confirm(prompt)) return;
+      statusButton.disabled = true;
+      statusButton.textContent = action === "suspend" ? "Suspending…" : "Restoring…";
+      const {data,error} = await supabase.rpc("admin_set_account_status",{
+        p_user_id:userId,
+        p_new_status:nextStatus
+      });
+      if(error || !data || data.success !== true){
+        alert("Could not update account: "+(error?.message || data?.message || "Unknown error"));
+        statusButton.disabled = false;
+        statusButton.textContent = action === "suspend" ? "Suspend" : "Restore";
+        return;
+      }
+      say("Account status updated to "+nextStatus+".");
+      await loadDashboard();
       return;
     }
 
-    if(!data || data.success !== true){
-      alert("The database did not confirm activation.");
-      button.disabled = false;
-      button.textContent = "Activate account";
+    const deleteButton = event.target.closest("button[data-delete-account]");
+    if(deleteButton){
+      const userId = deleteButton.dataset.deleteAccount;
+      if(!confirm("Mark this pending or suspended account as deleted?\n\nIts financial and referral records will be preserved. This action cannot be undone from this screen.")) return;
+      deleteButton.disabled = true;
+      deleteButton.textContent = "Deleting…";
+      const {data,error} = await supabase.rpc("admin_delete_inactive_account",{p_user_id:userId});
+      if(error || !data || data.success !== true){
+        alert("Could not delete account: "+(error?.message || data?.message || "Unknown error"));
+        deleteButton.disabled = false;
+        deleteButton.textContent = "Delete account";
+        return;
+      }
+      alert("Account marked as deleted. Financial and referral records were preserved.");
+      say("Account safely marked as deleted.");
+      await loadDashboard();
       return;
     }
 
-    if(data.referral_paid){
-      alert(
-        "Account activated successfully!\n\n"+
-        "Sponsor referral reward: "+
-        data.reward_amount+" "+data.currency
-      );
-    }else{
-      alert("Account activated successfully. No referral reward was due.");
+    const searchUplineButton = event.target.closest("button[data-upline-search]");
+    if(searchUplineButton){
+      const userId = searchUplineButton.dataset.uplineSearch;
+      const input = accountsEl.querySelector(`input[data-upline-query="${userId}"]`);
+      const resultsEl = document.getElementById("upline-results-"+userId);
+      const query = input?.value.trim() || "";
+      if(query.length < 2){
+        resultsEl.textContent = "Enter at least 2 characters to search.";
+        return;
+      }
+      searchUplineButton.disabled = true;
+      searchUplineButton.textContent = "Searching…";
+      const {data,error} = await supabase.rpc("admin_find_upline",{
+        p_search:query,
+        p_exclude_user_id:userId
+      });
+      searchUplineButton.disabled = false;
+      searchUplineButton.textContent = "Find sponsor";
+      if(error){
+        resultsEl.textContent = "Could not find sponsors: "+error.message;
+        return;
+      }
+      const matches = data || [];
+      if(!matches.length){
+        resultsEl.textContent = "No active sponsors found.";
+        return;
+      }
+      resultsEl.innerHTML = matches.map(person=>`
+        <div class="upline-result">
+          <span><strong>${escapeHtml(person.username || "Unnamed member")}</strong><br>
+          <span class="muted">${escapeHtml(person.phone || "No phone")} • ${escapeHtml(person.country || "")}</span></span>
+          <button type="button" class="restore" data-set-upline="${escapeHtml(userId)}" data-new-upline="${escapeHtml(person.user_id)}" data-sponsor-name="${escapeHtml(person.username || "Unnamed member")}">Select sponsor</button>
+        </div>
+      `).join("");
+      return;
     }
 
-    say("Account activation completed.");
-    await loadDashboard();
-    await loadAccounts(searchInput.value);
+    const setUplineButton = event.target.closest("button[data-set-upline]");
+    if(setUplineButton){
+      const userId = setUplineButton.dataset.setUpline;
+      const newUplineId = setUplineButton.dataset.newUpline;
+      const sponsorName = setUplineButton.dataset.sponsorName;
+      if(!confirm("Change this member's upline to "+sponsorName+"?\n\nThis is only allowed before activation and before any referral payout.")) return;
+      setUplineButton.disabled = true;
+      setUplineButton.textContent = "Updating…";
+      const {data,error} = await supabase.rpc("admin_change_upline",{
+        p_user_id:userId,
+        p_new_upline_id:newUplineId
+      });
+      if(error || !data || data.success !== true){
+        alert("Could not change upline: "+(error?.message || data?.message || "Unknown error"));
+        setUplineButton.disabled = false;
+        setUplineButton.textContent = "Select sponsor";
+        return;
+      }
+      alert("Upline changed successfully to "+sponsorName+".");
+      say("Member upline updated.");
+      await loadDashboard();
+    }
   });
 
 
