@@ -86,7 +86,7 @@ function renderProfiles(){
  profiles.forEach((p,i)=>{
   const card=document.createElement("article");card.className="profile-card";
   const photo=profilePhotos[(isTeaching?10:0)+i];
-  card.innerHTML='<div class="profile-top"><div class="avatar"><img src="'+photo+'" alt="Portrait of '+esc(p.name)+'" loading="lazy" referrerpolicy="no-referrer"></div>'<div><h3>'+esc(p.name)+'</h3><div class="meta">'+p.age+' years · '+esc(p.country)+'</div></div></div><p>'+esc(p.about)+'</p><div class="locked-label">'+(unlocked?"Ready to start":"Unlock this task to access")+'</div><button type="button" '+(unlocked?"":"disabled")+'>'+ (isTeaching?"TEACH":"CHAT")+'</button>';
+  card.innerHTML='<div class="profile-top"><div class="avatar"><img src="'+photo+'" alt="Portrait of '+esc(p.name)+'" loading="lazy" referrerpolicy="no-referrer"></div><div><h3>'+esc(p.name)+'</h3><div class="meta">'+p.age+' years · '+esc(p.country)+'</div></div></div><p>'+esc(p.about)+'</p><div class="locked-label">'+(unlocked?"Ready to start":"Unlock this task to access")+'</div><button type="button" '+(unlocked?"":"disabled")+'>'+ (isTeaching?"TEACH":"CHAT")+'</button>';
   card.querySelector("button").addEventListener("click",()=>startChat(i));grid.appendChild(card);
  });
 }
