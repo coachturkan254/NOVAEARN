@@ -939,11 +939,23 @@
       }
     }
 
+    .sidebar-overlay {
+      display:none;
+      position:fixed;
+      inset:74px 0 0 0;
+      width:100%;
+      height:calc(100vh - 74px);
+      background:rgba(2,9,24,.48);
+      z-index:1050;
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+
     @media(max-width:850px) {
       .sidebar {
-        top:0;
+        top:74px;
         bottom:0;
-        height:100vh;
+        height:calc(100dvh - 74px);
         width:min(310px,86vw);
         padding:24px 14px 18px;
         z-index:1100;
@@ -956,6 +968,8 @@
       .sidebar.open {
         transform: translateX(0);
       }
+
+      .sidebar-overlay.visible { display:block; }
 
       .main {
         margin-left: 0;
@@ -989,6 +1003,21 @@
     }
 
     @media(max-width:600px) {
+      html, body { width:100%; overflow-x:hidden; }
+      .topbar { height:66px; padding:0 10px; gap:8px; }
+      .mobile-menu { flex:0 0 38px; width:38px; height:38px; }
+      .brand { gap:7px; font-size:17px; min-width:0; }
+      .brand-mark { width:34px; height:34px; flex:0 0 34px; }
+      .top-actions { flex:0 0 auto; }
+      .icon-button { width:36px; height:36px; }
+      .sidebar { top:66px; height:calc(100dvh - 66px); padding:16px 12px 20px; }
+      .sidebar-overlay { top:66px; height:calc(100dvh - 66px); }
+      .main { width:100%; max-width:100%; padding:84px 12px 28px; }
+      .welcome { gap:12px; margin-bottom:16px; }
+      .welcome-left { min-width:0; gap:10px; }
+      .welcome-left > div:last-child { min-width:0; }
+      .welcome h1 { line-height:1.25; overflow-wrap:anywhere; }
+      .welcome p { line-height:1.45; }
       .balance-grid {
         grid-template-columns: 1fr;
       }
@@ -1043,6 +1072,18 @@
         height: 220px;
         padding: 8px;
       }
+      .balance-card, .card, .dashboard-info-card { min-width:0; width:100%; }
+      .balance-value { font-size:25px; overflow-wrap:anywhere; }
+      .card-header { padding:16px 14px 10px; gap:10px; }
+      .card-header h2 { font-size:15px; }
+      .referral-inner { padding:16px; }
+      .referral-link { min-width:0; }
+      .referral-link input { width:0; }
+      .share-row { flex-wrap:wrap; }
+      .share-row button { min-width:calc(50% - 4px); }
+      .task-list, .activity-list { padding-left:14px; padding-right:14px; }
+      .quick-action { min-width:0; padding:15px 8px; }
+      .quick-action strong { overflow-wrap:anywhere; }
     }
 
     /* DASHBOARD PERFORMANCE MODULES */
@@ -1136,6 +1177,7 @@
     </div>
 
     <nav aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-link dashboard-nav-link" onclick="closeSidebar()"><span class="nav-icon">🏠</span><span>Dashboard</span></a>
       <a href="earn.html#task-ai-training" class="nav-link"><span class="nav-icon">🤖</span><span>AI Training</span></a>
       <a href="earn.html#task-referral-activities" class="nav-link"><span class="nav-icon">👥</span><span>Referral Activities</span></a>
       <a href="earn.html#task-video-activities" class="nav-link"><span class="nav-icon">▶️</span><span>Video Activities</span></a>
@@ -1186,6 +1228,7 @@
     </div>
   </aside>
 
+  <button class="sidebar-overlay" id="sidebarOverlay" type="button" aria-label="Close navigation menu" onclick="closeSidebar()"></button>
 
   <!-- =========================
        MAIN CONTENT
@@ -1787,8 +1830,21 @@ async function loadAuthenticatedUser() {
     ============================== */
 
     function toggleSidebar() {
-      const sidebar = document.querySelector(".sidebar");
-      if (sidebar) sidebar.classList.toggle("open");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebarOverlay");
+      if (!sidebar) return;
+      const opening = !sidebar.classList.contains("open");
+      sidebar.classList.toggle("open", opening);
+      if (overlay) overlay.classList.toggle("visible", opening);
+      document.body.classList.toggle("sidebar-open", opening);
+    }
+
+    function closeSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebarOverlay");
+      if (sidebar) sidebar.classList.remove("open");
+      if (overlay) overlay.classList.remove("visible");
+      document.body.classList.remove("sidebar-open");
     }
 
     /* ==============================
@@ -2019,6 +2075,14 @@ async function loadAuthenticatedUser() {
     ============================== */
 
     window.addEventListener("DOMContentLoaded", async () => {
+      const sidebarNav = document.querySelector("#sidebar nav");
+      if (sidebarNav) sidebarNav.addEventListener("click", event => {
+        if (event.target.closest("a")) closeSidebar();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeSidebar();
+      });
+
       const savedTheme = localStorage.getItem("novaearnTheme");
 
       if (savedTheme === "light") {
