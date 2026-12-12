@@ -249,6 +249,11 @@
       border: 1px solid rgba(130,190,255,.35); box-shadow: 0 9px 24px rgba(23,105,255,.25); color: #fff;
     }
     .nav-link.tasks-main-link .nav-icon { font-size: 23px; }
+    .task-menu-group{margin:0 0 14px 8px;padding:5px 0 8px 10px;border-left:2px solid rgba(0,217,255,.35)}
+    .task-menu-heading{padding:5px 7px 8px;color:#6f8bb8;font-size:9px;font-weight:900;letter-spacing:1.2px}
+    .task-menu-link{display:block;padding:7px 8px;margin:1px 0;border-radius:8px;color:#b9c9e8;text-decoration:none;font-size:11px;line-height:1.25;transition:background .2s,color .2s}
+    .task-menu-link:hover{background:rgba(23,105,255,.18);color:#fff}
+    .task-menu-link:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
     .nav-link.tasks-main-link small { display:block; margin-top:3px; color:#d8e5ff; font-size:10px; font-weight:500; }
     .nav-link.active {
       background: linear-gradient(100deg, #1769ff, #6830e8);
@@ -1114,8 +1119,26 @@
 
 <a href="earn.html" class="nav-link tasks-main-link">
       <span class="nav-icon">▦</span>
-      <span><strong>Tasks</strong><small>Explore all earning categories</small></span>
+      <span><strong>Tasks</strong><small>15 independent earning categories</small></span>
     </a>
+    <div class="task-menu-group" aria-label="Independent task categories">
+      <div class="task-menu-heading">TASK CATEGORIES</div>
+      <a class="task-menu-link" href="earn.html#task-referral-activities">👥 Referral Activities</a>
+      <a class="task-menu-link" href="earn.html#task-ai-training">🤖 AI Training</a>
+      <a class="task-menu-link" href="earn.html#task-video-activities">▶️ Video Activities</a>
+      <a class="task-menu-link" href="earn.html#task-chatting-activities">💬 Chatting Activities</a>
+      <a class="task-menu-link" href="earn.html#task-international-conversations">🌍 International Conversations</a>
+      <a class="task-menu-link" href="earn.html#task-hotel-travel-reviews">🏨 Hotel &amp; Travel Reviews</a>
+      <a class="task-menu-link" href="earn.html#task-surveys">📋 Surveys</a>
+      <a class="task-menu-link" href="earn.html#task-learning-activities">📚 Learning Activities</a>
+      <a class="task-menu-link" href="earn.html#task-writing-blogging">✍️ Writing &amp; Blogging</a>
+      <a class="task-menu-link" href="earn.html#task-data-document-work">📄 Data &amp; Document Work</a>
+      <a class="task-menu-link" href="earn.html#task-reviews-testing">🧪 Reviews &amp; Testing</a>
+      <a class="task-menu-link" href="earn.html#task-language-activities">🗣️ Language Activities</a>
+      <a class="task-menu-link" href="earn.html#task-teach-language">🎓 Teach Your Language</a>
+      <a class="task-menu-link" href="earn.html#task-games-competitions">🎮 Games &amp; Competitions</a>
+      <a class="task-menu-link" href="earn.html#task-app-reviews">📱 App Reviews</a>
+    </div>
 
     <a href="#" class="nav-link">
       <span class="nav-icon">🎁</span>
@@ -1442,9 +1465,9 @@
   <aside class="daily-invite-popup" id="dailyInvitePopup" aria-live="polite" hidden>
     <button class="popup-close" type="button" aria-label="Close daily invitations" onclick="closeDailyInvitePopup()">×</button>
     <div class="popup-kicker">Your daily referral activity</div>
-    <h2>Clients invited today</h2>
+    <h2>New members today</h2>
     <div class="invite-number" id="dailyInviteCount">0</div>
-    <p id="dailyInviteDate">Your invitation count refreshes at midnight.</p>
+    <p id="dailyInviteDate">Counts members who joined through your referral link today. Refreshes at midnight.</p>
   </aside>
 
   <div class="deposit-modal" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositModalTitle" hidden onclick="if(event.target===this) closeDepositInfo()">
@@ -1814,9 +1837,9 @@ async function loadAuthenticatedUser() {
       const countEl=document.getElementById("dailyInviteCount");
       const dateEl=document.getElementById("dailyInviteDate");
       if(!popup || !countEl || !dateEl) return;
-      dateEl.textContent="Invitations recorded on "+now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+". This count resets at midnight.";
+      dateEl.textContent="New members who joined through your referral link on "+now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+". This count resets at midnight.";
       const {count,error}=await supabaseClient.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",user.id).gte("created_at",start.toISOString()).lt("created_at",end.toISOString());
-      if(error){console.warn("Daily invitation count unavailable:",error);countEl.textContent="—";dateEl.textContent="Today's invitation count is temporarily unavailable.";}
+      if(error){console.warn("Daily invitation count unavailable:",error);countEl.textContent="—";dateEl.textContent="Today's new-member count is temporarily unavailable.";}
       else countEl.textContent=String(count??0);
       popup.hidden=localStorage.getItem("novaearnDailyInviteDismissed_"+user.id)===localDateKey(now);
     }
