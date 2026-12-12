@@ -213,6 +213,22 @@
       overflow-y: auto;
     }
 
+    /* Reference layout only: retain the existing NOVAEARN palette and logo styling. */
+    .sidebar-brand { display:none; margin:0 8px 22px; }
+    .sidebar nav { display:block; }
+    .sidebar .nav-link { position:relative; text-align:left; }
+    .sidebar .nav-link > span:not(.nav-icon):not(.nav-lock) { flex:1; }
+    .sidebar .nav-link .nav-icon { flex:0 0 24px; }
+    .nav-lock { margin-left:auto; font-size:14px; opacity:.8; }
+    .feature-locked { cursor:pointer; }
+    .sidebar .nav-title { margin-top:17px; margin-bottom:6px; }
+    .logout-link { color:var(--danger); }
+    .sidebar-user { display:flex; align-items:center; gap:11px; margin:28px 7px 5px; padding:17px 7px 7px; border-top:1px solid var(--border); }
+    .sidebar-user .avatar { flex:0 0 40px; }
+    .sidebar-user-info { min-width:0; }
+    .sidebar-user-info strong { display:block; font-size:12px; overflow-wrap:anywhere; }
+    .sidebar-user-info small { display:block; color:var(--muted); font-size:10px; margin-top:4px; }
+
     .nav-title {
       color: #536b96;
       font-size: 10px;
@@ -925,10 +941,18 @@
 
     @media(max-width:850px) {
       .sidebar {
-        transform: translateX(-100%);
-        transition: .3s;
+        top:0;
+        bottom:0;
+        height:100vh;
+        width:min(310px,86vw);
+        padding:24px 14px 18px;
+        z-index:1100;
+        transform:translateX(-100%);
+        transition:.3s;
+        box-shadow:18px 0 45px rgba(0,0,0,.28);
       }
 
+      .sidebar-brand { display:flex; }
       .sidebar.open {
         transform: translateX(0);
       }
@@ -1103,94 +1127,63 @@
   ========================== -->
 
   <aside class="sidebar" id="sidebar">
-
-    <div class="nav-title">MAIN MENU</div>
-
-    <a href="#" class="nav-link active">
-      <span class="nav-icon">🏠</span>
-      Dashboard
-    </a>
-
-    <a href="#" class="nav-link">
-      <span class="nav-icon">💳</span>
-      Wallet
-    </a>
-
-
-<a href="earn.html" class="nav-link tasks-main-link">
-      <span class="nav-icon">▦</span>
-      <span><strong>Tasks</strong><small>15 independent earning categories</small></span>
-    </a>
-    <div class="task-menu-group" aria-label="Independent task categories">
-      <div class="task-menu-heading">TASK CATEGORIES</div>
-      <a class="task-menu-link" href="earn.html#task-referral-activities">👥 Referral Activities</a>
-      <a class="task-menu-link" href="earn.html#task-ai-training">🤖 AI Training</a>
-      <a class="task-menu-link" href="earn.html#task-video-activities">▶️ Video Activities</a>
-      <a class="task-menu-link" href="earn.html#task-chatting-activities">💬 Chatting Activities</a>
-      <a class="task-menu-link" href="earn.html#task-international-conversations">🌍 International Conversations</a>
-      <a class="task-menu-link" href="earn.html#task-hotel-travel-reviews">🏨 Hotel &amp; Travel Reviews</a>
-      <a class="task-menu-link" href="earn.html#task-surveys">📋 Surveys</a>
-      <a class="task-menu-link" href="earn.html#task-learning-activities">📚 Learning Activities</a>
-      <a class="task-menu-link" href="earn.html#task-writing-blogging">✍️ Writing &amp; Blogging</a>
-      <a class="task-menu-link" href="earn.html#task-data-document-work">📄 Data &amp; Document Work</a>
-      <a class="task-menu-link" href="earn.html#task-reviews-testing">🧪 Reviews &amp; Testing</a>
-      <a class="task-menu-link" href="earn.html#task-language-activities">🗣️ Language Activities</a>
-      <a class="task-menu-link" href="earn.html#task-teach-language">🎓 Teach Your Language</a>
-      <a class="task-menu-link" href="earn.html#task-games-competitions">🎮 Games &amp; Competitions</a>
-      <a class="task-menu-link" href="earn.html#task-app-reviews">📱 App Reviews</a>
+    <div class="sidebar-brand brand">
+      <div class="brand-mark">N</div>
+      <div>
+        NOVAEARN
+        <small>Earn · Grow · Achieve</small>
+      </div>
     </div>
 
-    <a href="#" class="nav-link">
-      <span class="nav-icon">🎁</span>
-      Rewards
-    </a>
+    <nav aria-label="Main navigation">
+      <a href="earn.html#task-ai-training" class="nav-link"><span class="nav-icon">🤖</span><span>AI Training</span></a>
+      <a href="earn.html#task-referral-activities" class="nav-link"><span class="nav-icon">👥</span><span>Referral Activities</span></a>
+      <a href="earn.html#task-video-activities" class="nav-link"><span class="nav-icon">▶️</span><span>Video Activities</span></a>
+      <a href="earn.html#task-chatting-activities" class="nav-link"><span class="nav-icon">💬</span><span>Chatting Activities</span></a>
+      <a href="earn.html#task-international-conversations" class="nav-link"><span class="nav-icon">🌍</span><span>International Conversations</span></a>
+      <a href="earn.html#task-hotel-travel-reviews" class="nav-link"><span class="nav-icon">🏨</span><span>Hotel &amp; Travel Reviews</span></a>
+      <a href="earn.html#task-surveys" class="nav-link"><span class="nav-icon">📋</span><span>Surveys</span></a>
+      <a href="earn.html#task-learning-activities" class="nav-link"><span class="nav-icon">📚</span><span>Learning Activities</span></a>
+      <a href="earn.html#task-writing-blogging" class="nav-link"><span class="nav-icon">✍️</span><span>Writing &amp; Blogging</span></a>
+      <a href="earn.html#task-data-document-work" class="nav-link"><span class="nav-icon">📄</span><span>Data &amp; Document Work</span></a>
+      <a href="earn.html#task-reviews-testing" class="nav-link"><span class="nav-icon">🧪</span><span>Reviews &amp; Testing</span></a>
+      <a href="earn.html#task-language-activities" class="nav-link"><span class="nav-icon">🗣️</span><span>Language Activities</span></a>
+      <a href="earn.html#task-teach-language" class="nav-link"><span class="nav-icon">🎓</span><span>Teach Your Language</span></a>
+      <a href="earn.html#task-games-competitions" class="nav-link"><span class="nav-icon">🎮</span><span>Games &amp; Competitions</span></a>
+      <a href="earn.html#task-app-reviews" class="nav-link"><span class="nav-icon">📱</span><span>App Reviews</span></a>
 
-    <a href="#" class="nav-link">
-      <span class="nav-icon">👥</span>
-      Referrals
-    </a>
+      <div class="nav-title">FEATURES</div>
+      <a href="#" class="nav-link feature-locked" onclick="event.preventDefault(); showMessage('Dating Site is currently locked.');">
+        <span class="nav-icon">▶️</span><span>Dating Site</span><span class="nav-lock">🔒</span>
+      </a>
+      <a href="#" class="nav-link feature-locked" onclick="event.preventDefault(); showMessage('FIX ODDS is currently locked.');">
+        <span class="nav-icon">🎲</span><span>FIX ODDS</span><span class="nav-lock">🔒</span>
+      </a>
 
-    <a href="admin.html" class="nav-link">
-      <span class="nav-icon">🛡️</span>
-      <span>Admin Dashboard</span>
-    </a>
+      <div class="nav-title">ACCOUNT</div>
+      <a href="#" class="nav-link" onclick="event.preventDefault(); showMessage('Pay for Client is not connected yet.');">
+        <span class="nav-icon">💳</span><span>Pay for Client</span>
+      </a>
+      <a href="admin.html" class="nav-link"><span class="nav-icon">👥</span><span>Accounts</span></a>
+      <a href="profile.html" class="nav-link"><span class="nav-icon">👤</span><span>Profile</span></a>
+      <a href="#" class="nav-link" onclick="event.preventDefault(); showMessage('The NOVAEARN app download will be available here when published.');">
+        <span class="nav-icon">⬇️</span><span>Download App</span>
+      </a>
+      <a href="#" class="nav-link" onclick="event.preventDefault(); showMessage('The membership group link will be added here.');">
+        <span class="nav-icon">👥</span><span>Join Membership Group</span>
+      </a>
+      <a href="login.html" class="nav-link logout-link" onclick="event.preventDefault(); logoutUser()">
+        <span class="nav-icon">↪</span><span>Logout</span>
+      </a>
+    </nav>
 
-    <a href="#" class="nav-link">
-      <span class="nav-icon">◷</span>
-      Earnings History
-    </a>    <div class="nav-title">ACCOUNT</div>
-
-    <a href="profile.html" class="nav-link">
-      <span class="nav-icon">👤</span>
-      Profile
-    </a>
-
-    <a href="#" class="nav-link">
-      <span class="nav-icon">⚙️</span>
-      Settings
-    </a>
-
-    <a href="login.html" class="nav-link" onclick="event.preventDefault(); logoutUser()">
-      <span class="nav-icon">↪</span>
-      Logout
-    </a>
-
-    <div class="premium-box">
-
-      <div class="crown">👑</div>
-
-      <h4>Upgrade to Premium</h4>
-
-      <p>
-        Get higher earning rates, exclusive rewards and more!
-      </p>
-
-      <button onclick="showMessage('Premium membership will be available soon.')">
-        Upgrade Now
-      </button>
-
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebarAvatarLetter">N</div>
+      <div class="sidebar-user-info">
+        <strong data-username>NOVAEARN User</strong>
+        <small>NOVAEARN Member</small>
+      </div>
     </div>
-
   </aside>
 
 
@@ -1714,6 +1707,9 @@ async function loadAuthenticatedUser() {
       if (avatar) {
         avatar.textContent = (user.username || "H").charAt(0).toUpperCase();
       }
+
+      const sidebarAvatar = document.getElementById("sidebarAvatarLetter");
+      if (sidebarAvatar) sidebarAvatar.textContent = (user.username || "N").charAt(0).toUpperCase();
 
       const selector = document.getElementById("countrySelect");
       if (selector) selector.value = info.code;
