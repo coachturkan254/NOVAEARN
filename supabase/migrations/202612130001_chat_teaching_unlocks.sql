@@ -60,7 +60,7 @@ select
   'Kenya',
   'KES',
   case
-    when lower(btrim(t.title)) = 'chatting' then 250
+    when lower(btrim(t.title)) like 'chat%' then 250
     else 300
   end,
   true
@@ -86,6 +86,7 @@ declare
   v_amount numeric(12,2);
   v_currency text;
   v_existing public.task_unlocks%rowtype;
+  v_inserted_count integer := 0;
 begin
   if v_admin is null or not exists (
     select 1 from public.admin_users a where a.user_id = v_admin
@@ -123,6 +124,7 @@ begin
   insert into public.task_unlocks (user_id, task_id, amount, currency, grant_source, granted_by)
   values (p_user_id, p_task_id, v_amount, v_currency, 'admin_confirmed', v_admin)
   on conflict (user_id, task_id) do nothing;
+  get diagnostics v_inserted_count = row_count;
 
   select * into v_existing
   from public.task_unlocks
@@ -130,7 +132,7 @@ begin
 
   return jsonb_build_object(
     'success', true,
-    'already_unlocked', v_existing.unlocked_at < now() - interval '1 second',
+    'already_unlocked', v_inserted_count = 0,
     'task_id', p_task_id,
     'amount', v_existing.amount,
     'currency', v_existing.currency,
