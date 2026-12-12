@@ -221,7 +221,7 @@
     .sidebar .nav-link .nav-icon { flex:0 0 24px; }
     .nav-lock { margin-left:auto; font-size:14px; opacity:.8; }
     .feature-locked { cursor:pointer; }
-    .sidebar .nav-title { margin-top:17px; margin-bottom:6px; }
+    .sidebar .nav-title { display:block; margin:18px 0 8px; padding:9px 13px 8px; color:#00d9ff; font-size:11px; font-weight:900; letter-spacing:1.8px; border-bottom:1px solid rgba(0,217,255,.28); background:rgba(0,217,255,.055); border-radius:7px; }
     .logout-link { color:var(--danger); }
     .sidebar-user { display:flex; align-items:center; gap:11px; margin:28px 7px 5px; padding:17px 7px 7px; border-top:1px solid var(--border); }
     .sidebar-user .avatar { flex:0 0 40px; }
@@ -230,11 +230,12 @@
     .sidebar-user-info small { display:block; color:var(--muted); font-size:10px; margin-top:4px; }
 
     .nav-title {
-      color: #536b96;
+      display:block;
+      color: #8ca9d8;
       font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      padding: 8px 13px;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      padding: 9px 13px;
       margin-bottom: 8px;
     }
 
@@ -372,15 +373,15 @@
 
     .balance-grid {
       display: grid;
-      grid-template-columns: 1.6fr 1fr 1fr 1fr;
-      gap: 15px;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 12px;
       margin-bottom: 18px;
     }
 
     .balance-card {
-      min-height: 154px;
-      border-radius: 20px;
-      padding: 20px;
+      min-height: 128px;
+      border-radius: 17px;
+      padding: 15px;
       border: 1px solid var(--border);
       background: var(--card);
       box-shadow: var(--shadow);
@@ -419,11 +420,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .card-label {
-      font-size: 12px;
+      font-size: 11px;
       color: rgba(255,255,255,.82);
     }    .card-icon {
       width: 34px;
@@ -436,7 +437,7 @@
     }
 
     .balance-value {
-      font-size: 29px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: -.8px;
       margin-bottom: 8px;
@@ -446,6 +447,11 @@
       color: rgba(255,255,255,.75);
       font-size: 11px;
     }
+
+    .balance-card .card-icon { width:30px; height:30px; font-size:15px; border-radius:9px; }
+    .balance-card .balance-sub { font-size:10px; line-height:1.4; }
+    .balance-card .wallet-action-row { gap:6px; margin-top:8px; }
+    .balance-card .deposit-button,.balance-card .withdraw-button { padding:7px 10px; min-height:32px; font-size:11px; }
 
     .growth {
       color: #7dffbf;
@@ -1074,7 +1080,8 @@
         padding: 8px;
       }
       .balance-card, .card, .dashboard-info-card { min-width:0; width:100%; }
-      .balance-value { font-size:25px; overflow-wrap:anywhere; }
+      .balance-value { font-size:21px; overflow-wrap:anywhere; }
+      .balance-card { min-height:116px; padding:13px; border-radius:15px; }
       .card-header { padding:16px 14px 10px; gap:10px; }
       .card-header h2 { font-size:15px; }
       .referral-inner { padding:16px; }
