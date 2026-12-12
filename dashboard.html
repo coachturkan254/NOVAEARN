@@ -813,6 +813,25 @@
       font-size: 9px;
     }
 
+    /* DAILY INVITATIONS POPUP + DEPOSIT */
+    .deposit-button{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 15px;border-radius:10px;background:#fff;color:#1557d6;font-weight:800;font-size:12px;box-shadow:0 5px 16px rgba(0,0,0,.16)}
+    .deposit-button:hover{transform:translateY(-1px)}
+    .daily-invite-popup{position:fixed;right:22px;top:90px;z-index:2000;width:min(350px,calc(100vw - 28px));padding:20px;border:1px solid rgba(0,217,255,.45);border-radius:18px;background:linear-gradient(145deg,#102d60,#17275a);color:#fff;box-shadow:0 18px 55px rgba(0,0,0,.38)}
+    .daily-invite-popup[hidden],.deposit-modal[hidden]{display:none!important}
+    .daily-invite-popup .popup-close{position:absolute;top:9px;right:11px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:20px}
+    .daily-invite-popup .popup-kicker{color:#8eeaff;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+    .daily-invite-popup h2{margin:8px 28px 5px 0;font-size:17px}
+    .daily-invite-popup .invite-number{font-size:42px;line-height:1.15;font-weight:900;color:#7dffbf;margin:8px 0 4px}
+    .daily-invite-popup p{color:#c4d4f2;font-size:12px;line-height:1.5}
+    .deposit-modal{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.68)}
+    .deposit-modal-panel{width:min(420px,100%);padding:24px;border-radius:18px;border:1px solid var(--border);background:#0b2147;color:#fff;box-shadow:var(--shadow)}
+    .deposit-modal-panel h2{font-size:19px;margin-bottom:9px}
+    .deposit-modal-panel p{color:#b9c9e8;font-size:13px;line-height:1.6}
+    .deposit-modal-actions{display:flex;justify-content:flex-end;margin-top:18px}
+    .deposit-modal-actions button{padding:10px 16px;border-radius:9px;background:#1769ff;color:white;font-weight:800}
+    body.light .deposit-modal-panel{background:#fff;color:#13213d}
+    body.light .deposit-modal-panel p{color:#65748f}
+
     /* =========================
        MOBILE MENU
     ========================= */
@@ -1203,6 +1222,7 @@
           <strong id="availableBalance">Withdrawals are not connected yet</strong>
         </div>
         <div class="balance-sub" id="walletCurrencyNote">Loading confirmed wallet transactions...</div>
+        <button class="deposit-button" type="button" onclick="openDepositInfo()">＋ Deposit</button>
 
       </div>
 
@@ -1408,6 +1428,21 @@
 
   </main>
 
+  <aside class="daily-invite-popup" id="dailyInvitePopup" aria-live="polite" hidden>
+    <button class="popup-close" type="button" aria-label="Close daily invitations" onclick="closeDailyInvitePopup()">×</button>
+    <div class="popup-kicker">Your daily referral activity</div>
+    <h2>Clients invited today</h2>
+    <div class="invite-number" id="dailyInviteCount">0</div>
+    <p id="dailyInviteDate">Your invitation count refreshes at midnight.</p>
+  </aside>
+
+  <div class="deposit-modal" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositModalTitle" hidden onclick="if(event.target===this) closeDepositInfo()">
+    <div class="deposit-modal-panel">
+      <h2 id="depositModalTitle">Make a deposit</h2>
+      <p>Deposits are not yet connected to a verified payment provider. This option is being prepared. Your available balance will only increase after NOVAEARN receives and verifies your payment.</p>
+      <div class="deposit-modal-actions"><button type="button" onclick="closeDepositInfo()">Okay</button></div>
+    </div>
+  </div>
 
   <!-- =========================
        JAVASCRIPT
@@ -1762,6 +1797,41 @@ async function loadAuthenticatedUser() {
       );
     }
 
+    function localDateKey(date = new Date()) {
+      return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+    }
+
+    function closeDailyInvitePopup() {
+      const popup=document.getElementById("dailyInvitePopup");
+      if(popup) popup.hidden=true;
+      if(user) localStorage.setItem("novaearnDailyInviteDismissed_"+user.id,localDateKey());
+    }
+
+    async function refreshDailyInviteCount() {
+      if(!user || !supabaseClient) return;
+      const now=new Date();
+      const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+      const popup=document.getElementById("dailyInvitePopup");
+      const countEl=document.getElementById("dailyInviteCount");
+      const dateEl=document.getElementById("dailyInviteDate");
+      if(!popup || !countEl || !dateEl) return;
+      dateEl.textContent="Invitations recorded on "+now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+". This count resets at midnight.";
+      const {count,error}=await supabaseClient.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",user.id).gte("created_at",start.toISOString()).lt("created_at",end.toISOString());
+      if(error){console.warn("Daily invitation count unavailable:",error);countEl.textContent="—";dateEl.textContent="Today's invitation count is temporarily unavailable.";}
+      else countEl.textContent=String(count??0);
+      popup.hidden=localStorage.getItem("novaearnDailyInviteDismissed_"+user.id)===localDateKey(now);
+    }
+
+    function scheduleDailyInviteRefresh() {
+      const now=new Date();
+      const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+      window.setTimeout(async()=>{await refreshDailyInviteCount();scheduleDailyInviteRefresh();},Math.max(1000,midnight.getTime()-now.getTime()+500));
+    }
+
+    function openDepositInfo(){const modal=document.getElementById("depositModal");if(modal)modal.hidden=false;}
+    function closeDepositInfo(){const modal=document.getElementById("depositModal");if(modal)modal.hidden=true;}
+
     async function loadTeamNetwork() {
       const directEl=document.getElementById("teamDirectCount"),activeEl=document.getElementById("teamActiveCount"),rewardsEl=document.getElementById("teamReferralRewards"),note=document.getElementById("teamNetworkNote");
       try {
@@ -1942,6 +2012,8 @@ async function loadAuthenticatedUser() {
 
       updateDate();
       drawChart();
+      await refreshDailyInviteCount();
+      scheduleDailyInviteRefresh();
     });
 
     window.addEventListener("resize", drawChart);
