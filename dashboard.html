@@ -984,6 +984,19 @@
         padding: 8px;
       }
     }
+
+    /* COMPLETE TASK CATALOGUE ON DASHBOARD */
+    .task-catalogue-card{grid-column:1/-1}
+    .task-catalogue-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .task-catalogue-head p{color:var(--muted);font-size:13px;margin-top:5px}
+    .task-catalogue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .task-catalogue-item{padding:15px;border:1px solid var(--border);border-radius:14px;background:rgba(23,105,255,.06)}
+    .task-catalogue-item h3{font-size:14px;margin-bottom:7px}
+    .task-catalogue-item p{color:var(--muted);font-size:12px;line-height:1.55}
+    .task-catalogue-item a{display:inline-block;margin-top:9px;color:var(--cyan);font-size:12px;font-weight:700}
+    @media(max-width:900px){.task-catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.task-catalogue-grid{grid-template-columns:1fr}}
+
   </style>
 </head>
 
@@ -1328,7 +1341,7 @@
 
             </div>
 
-            <a href="#" class="view-all">
+            <a href="earn.html" class="view-all">
               View All →
             </a>
 
@@ -1462,6 +1475,35 @@
 
         </div>
 
+
+        <!-- FULL TASK CATALOGUE -->
+        <div class="card task-catalogue-card">
+          <div class="task-catalogue-head">
+            <div>
+              <h2>🧭 All NOVAEARN Tasks</h2>
+              <p>All 15 task categories and the activities available under each one.</p>
+            </div>
+            <a href="earn.html" class="view-all">Browse available tasks →</a>
+          </div>
+          <div class="task-catalogue-grid">
+            <article class="task-catalogue-item"><h3>1. 👥 Referral Activities</h3><p>Invite and refer new members; build your referral network.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>2. 🤖 AI Training</h3><p>AI questions and answers, text classification, image labelling, audio transcription and AI response evaluation.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>3. ▶️ Video Activities</h3><p>Watch educational videos, answer comprehension questions, give feedback and complete short assignments.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>4. 💬 Chatting Activities</h3><p>Customer support conversations, AI chatbot conversations, conversation testing and language practice.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>5. 🌍 International Conversation Sessions</h3><p>Meet real conversation partners by country and language for 5–10-minute sessions. Intended reward target: from 200 KES per funded session.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>6. 🏨 Hotel and Travel Reviews</h3><p>Hotel and restaurant experience feedback, travel destination feedback and hotel service surveys.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>7. 📋 Surveys</h3><p>General surveys, product surveys, market research and customer feedback surveys.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>8. 📚 Learning Activities</h3><p>Online lessons, quizzes, assessments, educational assignments and skill-development exercises.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>9. ✍️ Writing and Blogging</h3><p>Article writing, blog posts, product descriptions, content editing and proofreading.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>10. 📄 Data and Document Work</h3><p>Data entry, document formatting, PDF-to-Word conversion, spreadsheet assignments and information research.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>11. 🧪 Reviews and Testing</h3><p>Website testing, product testing, usability feedback and bug reporting.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>12. 🗣️ Language Activities</h3><p>Translation, translation proofreading, audio transcription, Pidgin activities and language exercises.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>13. 🎓 Teach Your Language</h3><p>Create a real teacher profile and teach your language to learners in 5–10-minute sessions. Intended reward target: from 250 KES per funded session.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>14. 🎮 Games and Competitions</h3><p>Knowledge games, educational challenges, skill competitions and puzzle activities.</p><a href="earn.html">Explore tasks →</a></article>
+            <article class="task-catalogue-item"><h3>15. 📱 App Reviews</h3><p>Review common smartphone apps, test app features, report bugs and provide honest feedback.</p><a href="earn.html">Explore tasks →</a></article>
+          </div>
+          <p style="color:var(--muted);font-size:12px;line-height:1.5;margin-top:15px;">Loan applications are a separate service, not an earning task. Individual paid tasks and sessions become available when published and funded. Rewards are not guaranteed merely by viewing this catalogue.</p>
+        </div>
 
         <!-- Goal -->
 
