@@ -1099,7 +1099,7 @@ function configureTaskActivity(task){
   const answer=document.getElementById("submissionText");
   const instructions=String(task.instructions||"");
   const description=String(task.description||"");
-  const videoMatch=instructions.match(/https?:\\/\\/[^\\s<>"']+/i)||description.match(/https?:\\/\\/[^\\s<>"']+/i);
+  const videoMatch=instructions.match(/https?:\/\/[^\s<>"']+/i)||description.match(/https?:\/\/[^\s<>"']+/i);
   const intro='<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px;"><strong style="color:var(--text);">Task details</strong><br>'+escapeTaskHtml(description||"Complete the activity below.")+'<br><br><strong style="color:var(--text);">Instructions</strong><br>'+escapeTaskHtml(instructions||"Follow the activity below and answer honestly.")+'</p>';
   const field=(id,title,placeholder)=>'<label for="'+id+'" style="display:block;font-weight:700;margin:12px 0 6px;">'+title+'</label><textarea id="'+id+'" required maxlength="1200" style="width:100%;min-height:72px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#06142f;color:white;font:inherit;" placeholder="'+placeholder+'"></textarea>';
   if(kind==="survey"){
@@ -1116,11 +1116,11 @@ function configureTaskActivity(task){
     panel.innerHTML=intro+'<p style="font-weight:800;margin:8px 0;color:var(--cyan);">Survey — answer all 6 questions</p>'+questions.map(q=>field(q[0],q[1],q[2])).join("");
   }else if(kind==="chat"){
     label.textContent="Your completed conversation / response";
-    answer.required=true;answer.minLength=10;answer.placeholder="Write a clear summary of the conversation activity and your response.";
-    panel.innerHTML=intro+'<p style="font-weight:800;color:var(--cyan);margin:8px 0;">Chatting activity</p><p style="font-size:13px;line-height:1.55;color:var(--muted);">Respond naturally to the task prompt. Be respectful, stay on topic, and do not share private contact details or sensitive personal information. If a conversation partner or chat link is not supplied in the task instructions, this task still needs an administrator to publish one before it can be treated as a live partner-chat session.</p>'+field("chatPromptAnswer","What did you discuss, and what was your response?","Summarise the conversation and your contribution.");
+    answer.required=true;answer.minLength=10;answer.placeholder="Describe the conversation activity and your response in your own words.";
+    panel.innerHTML=intro+'<p style="font-weight:800;color:var(--cyan);margin:8px 0;">Chatting activity</p><p style="font-size:13px;line-height:1.55;color:var(--muted);">Respond naturally to the task prompt. Be respectful, stay on topic, and do not share private contact details or sensitive personal information. If a conversation partner or chat link is not supplied in the task instructions, an administrator must publish one before this can be treated as a live partner-chat session.</p>';
   }else if(kind==="video"){
-    label.textContent="Your video task answers";
-    answer.required=true;answer.minLength=10;answer.placeholder="Answer the video questions below in your own words.";
+    label.textContent="Additional comments (optional)";
+    answer.required=false;answer.minLength=0;answer.placeholder="Optional additional comments about the video.";
     const link=videoMatch?videoMatch[0].replace(/[),.]+$/,""):"";
     const videoLink=link?'<p style="margin:10px 0;color:var(--cyan);"><a href="'+escapeTaskHtml(link)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Open the assigned video</a></p>':'<p style="margin:10px 0;color:var(--gold);font-size:13px;">No video URL is published in this task yet. An administrator must add the actual YouTube/TikTok video link to the task instructions before users can watch the assigned video.</p>';
     panel.innerHTML=intro+'<p style="font-weight:800;color:var(--cyan);margin:8px 0;">Watch the assigned video, then answer:</p>'+videoLink+field("video1","1. What was the main subject of the video?","Describe the main topic.")+field("video2","2. Mention two useful details you noticed.","List two details.")+field("video3","3. What is your opinion or key takeaway?","Share your own takeaway.");
@@ -1171,7 +1171,7 @@ function collectTaskAnswers(){
     return ids.map((id,index)=>(index+1)+". "+get(id)).join("\\n");
   }
   if(kind==="chat"){
-    const response=get("chatPromptAnswer")||get("submissionText");
+    const response=get("submissionText");
     if(response.length<10)throw new Error("Please describe your completed chatting activity in at least 10 characters.");
     return response;
   }
