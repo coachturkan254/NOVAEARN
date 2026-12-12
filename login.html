@@ -758,66 +758,8 @@ function setLoginMessage(message, type) {
 
 function forgotPassword(event) {
   event.preventDefault();
-  setLoginMessage("Password recovery will be enabled after we add the secure password-reset page. Please contact support if you are locked out.", "success");
-}
-
-document.getElementById("loginForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-  const client = window.novaearnSupabase;
-  const email = document.getElementById("loginIdentity").value.trim().toLowerCase();
-  const password = document.getElementById("loginPassword").value;
-  const button = document.querySelector(".login-btn");
-
-  if (!client) {
-    setLoginMessage("Connection could not be established. Please refresh and try again.", "error");
-    return;
-  }
-  if (!email || !password) {
-    setLoginMessage("Enter your email address and password.", "error");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Signing in…";
-  setLoginMessage("Checking your account…", "success");
-
-  try {
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    setLoginMessage("Login successful. Opening your dashboard…", "success");
-    window.location.href = "dashboard.html";
-  } catch (error) {
-    console.error("NOVAEARN login error:", error);
-    let message = error.message || "Login failed. Please try again.";
-    if (/email not confirmed/i.test(message)) {
-      message = "Please confirm your email using the link we sent you before logging in.";
-    } else if (/invalid login credentials/i.test(message)) {
-      message = "Email or password is incorrect. Please check and try again.";
-    }
-    setLoginMessage(message, "error");
-    button.disabled = false;
-    button.textContent = "Login to NOVAEARN →";
-  }
-});
-</
-function toggleLoginPassword() {
-  const password = document.getElementById("loginPassword");
-  const button = document.getElementById("passwordToggle");
-  const showing = password.type === "password";
-  password.type = showing ? "text" : "password";
-  button.textContent = showing ? "Hide" : "Show";
-}
-
-function setLoginMessage(message, type) {
-  const box = document.getElementById("message");
-  box.textContent = message;
-  box.className = "message " + type;
-}
-
-function forgotPassword(event) {
-  event.preventDefault();
   setLoginMessage(
-    "Password recovery will be enabled after we add the secure password-reset page. Please contact support if you are locked out.",
+    "Password recovery is not connected yet. Please contact NOVAEARN support if you are locked out.",
     "success"
   );
 }
@@ -834,7 +776,6 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     setLoginMessage("Connection could not be established. Please refresh and try again.", "error");
     return;
   }
-
   if (!email || !password) {
     setLoginMessage("Enter your email address and password.", "error");
     return;
@@ -847,12 +788,9 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   try {
     const { data: loginData, error: loginError } =
       await client.auth.signInWithPassword({ email, password });
-
     if (loginError) throw loginError;
 
     const user = loginData.user;
-
-    // Check administrator role independently of activation status.
     const { data: adminRow, error: adminError } = await client
       .from("admin_users")
       .select("user_id")
@@ -861,15 +799,12 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
     if (adminError) throw adminError;
 
-    // Admins go to the admin dashboard even if their member
-    // account is pending. This does NOT activate their account.
     if (adminRow) {
       setLoginMessage("Administrator verified. Opening admin dashboard…", "success");
       window.location.href = "admin.html";
       return;
     }
 
-    // Ordinary members must have an active account.
     const { data: profile, error: profileError } = await client
       .from("profiles")
       .select("account_status")
@@ -881,21 +816,17 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     }
 
     const accountStatus = String(profile.account_status || "").toLowerCase();
-
     if (accountStatus !== "active") {
       await client.auth.signOut();
-
       const messages = {
         pending: "Your account is awaiting activation. Please wait for payment verification and account activation.",
         suspended: "Your account is suspended. Please contact NOVAEARN support.",
         deleted: "This account has been deactivated. Please contact support if you believe this is an error."
       };
-
       setLoginMessage(
         messages[accountStatus] || "Your account is not active. Please contact support.",
         "error"
       );
-
       button.disabled = false;
       button.textContent = "Login to NOVAEARN →";
       return;
@@ -903,23 +834,20 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
     setLoginMessage("Login successful. Opening your dashboard…", "success");
     window.location.href = "dashboard.html";
-
   } catch (error) {
     console.error("NOVAEARN login error:", error);
-
     let message = error.message || "Login failed. Please try again.";
-
     if (/email not confirmed/i.test(message)) {
       message = "Please confirm your email using the link we sent you before logging in.";
     } else if (/invalid login credentials/i.test(message)) {
       message = "Email or password is incorrect. Please check and try again.";
     }
-
     setLoginMessage(message, "error");
     button.disabled = false;
     button.textContent = "Login to NOVAEARN →";
   }
 });
->
+</script>
+
 </body>
 </html>
