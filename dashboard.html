@@ -1336,19 +1336,6 @@
       </div>
 
 
-      <div class="balance-card balance-purple">
-
-        <div class="card-top">
-          <span class="card-label">This Week</span>
-          <span class="card-icon">📅</span>
-        </div>
-
-        <div class="balance-value" id="weekBalance">Loading...</div>
-        <div class="balance-sub">Confirmed wallet credits in the last 7 days</div>
-
-      </div>
-
-
       <div class="balance-card balance-blue">
 
         <div class="card-top">
@@ -1588,7 +1575,7 @@
 
       if (error) {
         console.error("Could not load wallet transactions:", error);
-        ["totalBalance", "todayBalance", "weekBalance", "earnedBalance"].forEach(id => {
+        ["totalBalance", "todayBalance", "earnedBalance"].forEach(id => {
           const element = document.getElementById(id);
           if (element) element.textContent = "Unavailable";
         });
@@ -1638,7 +1625,6 @@ const earned = walletTotal(
 );
       document.getElementById("totalBalance").textContent = money(total, currency);
       document.getElementById("todayBalance").textContent = money(today, currency);
-      document.getElementById("weekBalance").textContent = money(week, currency);
       document.getElementById("earnedBalance").textContent = money(earned, currency);
 
       const otherCurrencies = [...new Set(walletTransactions.map(row => row.currency).filter(code => code && code !== currency))];
