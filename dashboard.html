@@ -985,17 +985,18 @@
       }
     }
 
-    /* COMPLETE TASK CATALOGUE ON DASHBOARD */
-    .task-catalogue-card{grid-column:1/-1}
-    .task-catalogue-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-    .task-catalogue-head p{color:var(--muted);font-size:13px;margin-top:5px}
-    .task-catalogue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    .task-catalogue-item{padding:15px;border:1px solid var(--border);border-radius:14px;background:rgba(23,105,255,.06)}
-    .task-catalogue-item h3{font-size:14px;margin-bottom:7px}
-    .task-catalogue-item p{color:var(--muted);font-size:12px;line-height:1.55}
-    .task-catalogue-item a{display:inline-block;margin-top:9px;color:var(--cyan);font-size:12px;font-weight:700}
-    @media(max-width:900px){.task-catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:600px){.task-catalogue-grid{grid-template-columns:1fr}}
+    /* DASHBOARD PERFORMANCE MODULES */
+    .dashboard-info-card{margin-top:20px}
+    .performance-grid,.network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+    .performance-item{padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(23,105,255,.07);min-width:0}
+    .performance-item small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
+    .performance-item strong{font-size:16px;overflow-wrap:anywhere}
+    .dashboard-note{font-size:12px;line-height:1.5;color:var(--muted);margin-top:13px}
+    .insight-content{padding:15px;border-radius:13px;background:rgba(23,105,255,.07);font-size:13px;line-height:1.65;color:var(--text);margin-top:14px}
+    .timetable-list{display:grid;gap:8px;margin-top:14px}
+    .timetable-row{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--border);border-radius:11px;font-size:12px}
+    .timetable-row span{color:var(--muted);text-align:right}
+    @media(max-width:600px){.performance-grid,.network-grid{grid-template-columns:1fr}.timetable-row{align-items:flex-start;flex-direction:column}.timetable-row span{text-align:left}}
 
   </style>
 </head>
@@ -1282,78 +1283,19 @@
         </div>
 
 
-        <!-- Quick Actions -->
-
-        <div class="card quick-actions">
-
-          <button
-            class="quick-action"
-            onclick="quickAction('Withdraw')"
-          >
-            <div class="quick-icon q-green">💸</div>
-            <strong>Withdraw</strong>
-           <small>Coming Soon</small>
-          </button>
-
-          <button
-            class="quick-action"
-            onclick="quickAction('Deposit')"
-          >
-            <div class="quick-icon q-blue">➕</div>
-            <strong>Deposit</strong>
-            <small>Add funds</small>
-          </button>
-
-          <button
-            class="quick-action"
-            onclick="quickAction('Earn Now')"
-          >
-            <div class="quick-icon q-gold">⚡</div>
-            <strong>Earn Now</strong>
-            <small>Start tasks</small>
-          </button>
-
-          <button
-            class="quick-action"
-            onclick="quickAction('Rewards')"
-          >
-            <div class="quick-icon q-purple">🎁</div>
-            <strong>Rewards</strong>
-            <small>Claim rewards</small>
-          </button>
-
-        </div>
-
-
-        <!-- Recent Activity -->
-
-        <div class="card activity-card">
-
-          <div class="card-header">
-
-            <div>
-
-              <h2>🕐 Recent Activity</h2>
-
-              <p>
-                Your latest earning activity
-              </p>
-
-            </div>
-
-            <a href="earn.html" class="view-all">
-              View All →
-            </a>
-
+        <div class="card dashboard-info-card">
+          <div class="card-header"><div><h2>💳 Wallet Performance</h2><p>Your confirmed earnings breakdown</p></div></div>
+          <div class="performance-grid">
+            <div class="performance-item"><small>Referral rewards</small><strong id="performanceReferral">Loading...</strong></div>
+            <div class="performance-item"><small>Task rewards</small><strong id="performanceTasks">Loading...</strong></div>
+            <div class="performance-item"><small>7-day average</small><strong id="performanceAverage">Loading...</strong></div>
           </div>
-
-                    <div class="activity-list" id="walletActivity">
-            <div class="empty-wallet">Loading your confirmed wallet activity...</div>
-          </div>
-
+          <p class="dashboard-note">Calculated from confirmed wallet transactions.</p>
         </div>
-
-      </div>
+        <div class="card dashboard-info-card">
+          <div class="card-header"><div><h2>💡 Earnings Insights</h2><p>A quick view of your earning activity</p></div></div>
+          <div class="insight-content" id="earningsInsight">Your earnings insights will appear when wallet transactions are available.</div>
+        </div>
 
       <!-- RIGHT COLUMN -->
 
@@ -1444,112 +1386,20 @@
         </div>
 
 
-        <!-- Task Balances -->
-
-        <div class="card task-card">
-
-          <div class="card-header">
-
-            <div>
-
-              <h2>
-                🎯 Your Task Balances
-              </h2>
-
-              <p>
-                Earnings by activity
-              </p>
-
-            </div>
-
-            <a href="#" class="view-all">
-              View All →
-            </a>
-
-          </div>
-
-
-          <div class="task-list" id="taskBalances">
-            <div class="empty-wallet">Loading approved task rewards...</div>
-          </div>
-
+        <div class="card dashboard-info-card">
+          <div class="card-header"><div><h2>🗓️ Tasks Timetable</h2><p>Your weekly activity planner</p></div><a href="earn.html" class="view-all">Browse tasks →</a></div>
+          <div class="timetable-list" id="tasksTimetable"><div class="timetable-row"><strong>Monday – Sunday</strong><span>No sessions scheduled</span></div></div>
+          <p class="dashboard-note">Booked sessions and scheduled activities will appear here when scheduling is connected.</p>
         </div>
-
-
-        <!-- FULL TASK CATALOGUE -->
-        <div class="card task-catalogue-card">
-          <div class="task-catalogue-head">
-            <div>
-              <h2>🧭 All NOVAEARN Tasks</h2>
-              <p>All 15 task categories and the activities available under each one.</p>
-            </div>
-            <a href="earn.html" class="view-all">Browse available tasks →</a>
+        <div class="card dashboard-info-card">
+          <div class="card-header"><div><h2>🌐 Team Network Analysis</h2><p>Your referral network overview</p></div></div>
+          <div class="network-grid">
+            <div class="performance-item"><small>Direct referrals</small><strong id="teamDirectCount">Loading...</strong></div>
+            <div class="performance-item"><small>Activated team</small><strong id="teamActiveCount">Loading...</strong></div>
+            <div class="performance-item"><small>Referral rewards</small><strong id="teamReferralRewards">Loading...</strong></div>
           </div>
-          <div class="task-catalogue-grid">
-            <article class="task-catalogue-item"><h3>1. 👥 Referral Activities</h3><p>Invite and refer new members; build your referral network.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>2. 🤖 AI Training</h3><p>AI questions and answers, text classification, image labelling, audio transcription and AI response evaluation.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>3. ▶️ Video Activities</h3><p>Watch educational videos, answer comprehension questions, give feedback and complete short assignments.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>4. 💬 Chatting Activities</h3><p>Customer support conversations, AI chatbot conversations, conversation testing and language practice.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>5. 🌍 International Conversation Sessions</h3><p>Meet real conversation partners by country and language for 5–10-minute sessions. Intended reward target: from 200 KES per funded session.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>6. 🏨 Hotel and Travel Reviews</h3><p>Hotel and restaurant experience feedback, travel destination feedback and hotel service surveys.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>7. 📋 Surveys</h3><p>General surveys, product surveys, market research and customer feedback surveys.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>8. 📚 Learning Activities</h3><p>Online lessons, quizzes, assessments, educational assignments and skill-development exercises.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>9. ✍️ Writing and Blogging</h3><p>Article writing, blog posts, product descriptions, content editing and proofreading.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>10. 📄 Data and Document Work</h3><p>Data entry, document formatting, PDF-to-Word conversion, spreadsheet assignments and information research.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>11. 🧪 Reviews and Testing</h3><p>Website testing, product testing, usability feedback and bug reporting.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>12. 🗣️ Language Activities</h3><p>Translation, translation proofreading, audio transcription, Pidgin activities and language exercises.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>13. 🎓 Teach Your Language</h3><p>Create a real teacher profile and teach your language to learners in 5–10-minute sessions. Intended reward target: from 250 KES per funded session.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>14. 🎮 Games and Competitions</h3><p>Knowledge games, educational challenges, skill competitions and puzzle activities.</p><a href="earn.html">Explore tasks →</a></article>
-            <article class="task-catalogue-item"><h3>15. 📱 App Reviews</h3><p>Review common smartphone apps, test app features, report bugs and provide honest feedback.</p><a href="earn.html">Explore tasks →</a></article>
-          </div>
-          <p style="color:var(--muted);font-size:12px;line-height:1.5;margin-top:15px;">Loan applications are a separate service, not an earning task. Individual paid tasks and sessions become available when published and funded. Rewards are not guaranteed merely by viewing this catalogue.</p>
+          <p class="dashboard-note" id="teamNetworkNote">Team statistics are based on referral records visible to your account.</p>
         </div>
-
-        <!-- Goal -->
-
-        <div class="card goal-card">
-
-          <div class="goal-title">
-
-            <div class="goal-icon">
-              🏆
-            </div>
-
-            <div>
-
-              <h3>
-                Bigger Goals, Higher Rewards
-              </h3>
-
-              <p>
-                Keep earning, keep growing!
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <div class="progress">
-
-            <div class="progress-bar"></div>
-
-          </div>
-
-
-          <div class="goal-numbers">
-
-            <span>
-  Goal Tracking
-</span>
-
-<span>
-  Coming Soon
-</span>
-          </div>
-
-        </div>
-
       </div>
 
     </section>
@@ -1662,24 +1512,14 @@ const earned = walletTotal(
         ? "Showing " + currency + " only. Other currency transactions: " + otherCurrencies.join(", ")
         : "Based on confirmed wallet transactions only";
 
-      const activity = document.getElementById("walletActivity");
-      if (!walletTransactions.length) {
-        activity.innerHTML = '<div class="empty-wallet">No confirmed wallet transactions yet. Complete a task and wait for admin approval.</div>';
-      } else {
-        activity.innerHTML = walletTransactions.slice(0, 8).map(row => {
-          const date = row.created_at ? new Date(row.created_at).toLocaleString() : "Date unavailable";
-          const label = row.transaction_type === "task_reward" ? "Approved task reward" : String(row.transaction_type || "Wallet transaction").replace(/_/g, " ");
-          const sign = Number(row.amount) >= 0 ? "+" : "";
-          return '<div class="activity"><div class="activity-icon">💰</div><div class="activity-info"><strong>' + escapeWalletHtml(label) + '</strong><small>' + escapeWalletHtml(date) + '</small></div><div class="activity-amount">' + sign + escapeWalletHtml(money(row.amount, row.currency || currency)) + '</div></div>';
-        }).join("");
-      }
-
-      const taskBalances = document.getElementById("taskBalances");
-      const rewardRows = walletTransactions.filter(row => row.transaction_type === "task_reward" && Number(row.amount) > 0);
-      const rewardCurrencies = [...new Set(rewardRows.map(row => row.currency).filter(Boolean))];
-      taskBalances.innerHTML = rewardCurrencies.length
-        ? rewardCurrencies.map(code => '<div class="task"><div class="task-icon">🎯</div><div class="task-name">Approved task rewards<small>Confirmed rewards in ' + escapeWalletHtml(code) + '</small></div><div class="task-balance">' + escapeWalletHtml(money(walletTotal(rewardRows, code), code)) + '</div></div>').join("")
-        : '<div class="empty-wallet">No approved task rewards have been credited yet.</div>';
+      const referralTotal = walletTotal(walletTransactions,currency,row => isCredit(row) && row.transaction_type === "referral_reward");
+      const taskTotal = walletTotal(walletTransactions,currency,row => isCredit(row) && row.transaction_type === "task_reward");
+      document.getElementById("performanceReferral").textContent = money(referralTotal,currency);
+      document.getElementById("performanceTasks").textContent = money(taskTotal,currency);
+      document.getElementById("performanceAverage").textContent = money(week/7,currency);
+      document.getElementById("earningsInsight").textContent = week > 0
+        ? "You have earned " + money(week,currency) + " in confirmed credits over the last 7 days. Your total confirmed earnings are " + money(earned,currency) + "."
+        : "No confirmed credits have been recorded in the last 7 days. When eligible activities are completed and rewards are credited, your insights will appear here.";
 
       drawChart();
     }
@@ -1917,6 +1757,24 @@ async function loadAuthenticatedUser() {
       showMessage(
         action + " is not connected yet. Please check back later."
       );
+    }
+
+    async function loadTeamNetwork() {
+      const directEl=document.getElementById("teamDirectCount"),activeEl=document.getElementById("teamActiveCount"),rewardsEl=document.getElementById("teamReferralRewards"),note=document.getElementById("teamNetworkNote");
+      try {
+        const {count,error}=await supabaseClient.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",user.id);
+        if(error) throw error;
+        const {count:activeCount,error:activeError}=await supabaseClient.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",user.id).eq("account_status","active");
+        if(activeError) throw activeError;
+        directEl.textContent=String(count??0);activeEl.textContent=String(activeCount??0);
+        note.textContent="Direct referrals and activated members in your referral network.";
+      } catch(error) {
+        console.warn("Team network statistics unavailable:",error);
+        directEl.textContent="—";activeEl.textContent="—";
+        note.textContent="Team counts will appear when referral reporting permissions are enabled.";
+      }
+      const rewards=walletTotal(walletTransactions,walletCurrency,row=>Number(row.amount)>0&&row.transaction_type==="referral_reward");
+      rewardsEl.textContent=money(rewards,walletCurrency);
     }
 
     /* ==============================
