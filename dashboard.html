@@ -1314,7 +1314,7 @@
     </section>
 
       <aside class="daily-invite-popup" id="dailyInvitePopup" aria-live="polite" hidden>
-        +<span class="invite-number" id="dailyInviteCount">0</span> new members today
+        <span id="dailyInviteMessage">+0 new members today</span>
       </aside>
 
     <!-- Balance Cards -->
@@ -2029,11 +2029,14 @@ async function loadAuthenticatedUser() {
       const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
       const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
       const popup=document.getElementById("dailyInvitePopup");
-      const countEl=document.getElementById("dailyInviteCount");
-      if(!popup || !countEl) return;
+      const messageEl=document.getElementById("dailyInviteMessage");
+      if(!popup || !messageEl) return;
       const {count,error}=await supabaseClient.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",user.id).gte("created_at",start.toISOString()).lt("created_at",end.toISOString());
-      if(error){console.warn("Daily invitation count unavailable:",error);countEl.textContent="—";}
-      else countEl.textContent=String(count??0);
+      if(error){console.warn("Daily invitation count unavailable:",error);messageEl.textContent="New members today: —";}
+      else {
+        const total=count??0;
+        messageEl.textContent=total===0?"+0 new members today":"+"+total+" "+(total===1?"member":"members")+" today, great work !!!";
+      }
       popup.hidden=false;
     }
 
