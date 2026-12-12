@@ -1111,10 +1111,17 @@
     .performance-item strong{font-size:16px;overflow-wrap:anywhere}
     .dashboard-note{font-size:12px;line-height:1.5;color:var(--muted);margin-top:13px}
     .insight-content{padding:15px;border-radius:13px;background:rgba(23,105,255,.07);font-size:13px;line-height:1.65;color:var(--text);margin-top:14px}
-    .timetable-list{display:grid;gap:8px;margin-top:14px}
-    .timetable-row{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--border);border-radius:11px;font-size:12px}
-    .timetable-row span{color:var(--muted);text-align:right}
-    @media(max-width:600px){.performance-grid,.network-grid{grid-template-columns:1fr}.timetable-row{align-items:flex-start;flex-direction:column}.timetable-row span{text-align:left}}
+    .timetable-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+    .timetable-day{min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:rgba(23,105,255,.035)}
+    .timetable-day-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:9px;margin-bottom:5px;border-bottom:1px solid var(--border)}
+    .timetable-day-heading strong{font-size:13px;color:var(--text)}
+    .timetable-day-heading span{font-size:10px;color:var(--muted)}
+    .timetable-task{display:grid;grid-template-columns:65px minmax(0,1fr);gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px}
+    .timetable-task:last-child{border-bottom:0}
+    .timetable-task time{grid-row:span 2;color:var(--muted);font-size:10px;padding-top:2px}
+    .timetable-task span{color:var(--text);font-weight:650;overflow-wrap:anywhere}
+    .timetable-task a{color:var(--cyan);font-size:10px;text-decoration:none}
+    @media(max-width:600px){.performance-grid,.network-grid{grid-template-columns:1fr}.timetable-list{grid-template-columns:1fr}.timetable-day{padding:11px}}
 
   </style>
 </head>
@@ -1493,8 +1500,47 @@
 
         <div class="card dashboard-info-card">
           <div class="card-header"><div><h2>🗓️ Tasks Timetable</h2><p>Your weekly activity planner</p></div><a href="earn.html" class="view-all">Browse tasks →</a></div>
-          <div class="timetable-list" id="tasksTimetable"><div class="timetable-row"><strong>Monday – Sunday</strong><span>No sessions scheduled</span></div></div>
-          <p class="dashboard-note">Booked sessions and scheduled activities will appear here when scheduling is connected.</p>
+          <div class="timetable-list" id="tasksTimetable">
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Monday</strong><span>3 activities</span></div>
+              <div class="timetable-task"><time>9:00 AM</time><span>AI Training</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>1:00 PM</time><span>YouTube Video Activities</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>5:00 PM</time><span>Surveys</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Tuesday</strong><span>2 activities</span></div>
+              <div class="timetable-task"><time>9:00 AM</time><span>Chatting Activities</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>3:00 PM</time><span>Learning Activities</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Wednesday</strong><span>3 activities</span></div>
+              <div class="timetable-task"><time>9:00 AM</time><span>AI Training</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>1:00 PM</time><span>TikTok Video Activities</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>5:00 PM</time><span>Writing &amp; Blogging</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Thursday</strong><span>2 activities</span></div>
+              <div class="timetable-task"><time>10:00 AM</time><span>App Reviews</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>3:00 PM</time><span>Data &amp; Document Work</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Friday</strong><span>3 activities</span></div>
+              <div class="timetable-task"><time>9:00 AM</time><span>Chatting Activities</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>1:00 PM</time><span>Hotel Reviews</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>5:00 PM</time><span>Surveys</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Saturday</strong><span>2 activities</span></div>
+              <div class="timetable-task"><time>10:00 AM</time><span>Teach Swahili</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>3:00 PM</time><span>Games &amp; Challenges</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+            <div class="timetable-day">
+              <div class="timetable-day-heading"><strong>Sunday</strong><span>2 activities</span></div>
+              <div class="timetable-task"><time>10:00 AM</time><span>Language Activities</span><a href="earn.html">Start task ↗</a></div>
+              <div class="timetable-task"><time>3:00 PM</time><span>Reviews &amp; Testing</span><a href="earn.html">Start task ↗</a></div>
+            </div>
+          </div>
+          <p class="dashboard-note">Suggested weekly plan: 2–3 activities each day. Times are a guide, not booked appointments. Open the task catalogue to complete any available activity.</p>
         </div>
         <div class="card dashboard-info-card">
           <div class="card-header"><div><h2>🌐 Team Network Analysis</h2><p>Your referral network overview</p></div></div>
