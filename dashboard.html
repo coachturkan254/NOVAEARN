@@ -243,6 +243,13 @@
       transform: translateX(2px);
     }
 
+    .nav-link.tasks-main-link {
+      margin-top: 8px; margin-bottom: 12px; padding: 16px 14px; min-height: 62px;
+      background: linear-gradient(105deg,#1769ff,#6830e8);
+      border: 1px solid rgba(130,190,255,.35); box-shadow: 0 9px 24px rgba(23,105,255,.25); color: #fff;
+    }
+    .nav-link.tasks-main-link .nav-icon { font-size: 23px; }
+    .nav-link.tasks-main-link small { display:block; margin-top:3px; color:#d8e5ff; font-size:10px; font-weight:500; }
     .nav-link.active {
       background: linear-gradient(100deg, #1769ff, #6830e8);
       box-shadow: 0 8px 22px rgba(23,105,255,.25);
@@ -816,6 +823,11 @@
     /* DAILY INVITATIONS POPUP + DEPOSIT */
     .deposit-button{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 15px;border-radius:10px;background:#fff;color:#1557d6;font-weight:800;font-size:12px;box-shadow:0 5px 16px rgba(0,0,0,.16)}
     .deposit-button:hover{transform:translateY(-1px)}
+    .wallet-action-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+    .wallet-action-row .deposit-button,.wallet-action-row .withdraw-button{margin-top:0;min-height:38px}
+    .withdraw-button{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;background:linear-gradient(110deg,#13d58a,#00a878);color:#062d28;font-weight:800;font-size:12px;box-shadow:0 5px 16px rgba(0,0,0,.16)}
+    .withdraw-button:hover{transform:translateY(-1px)}
+
     .daily-invite-popup{position:fixed;right:22px;top:90px;z-index:2000;width:min(350px,calc(100vw - 28px));padding:20px;border:1px solid rgba(0,217,255,.45);border-radius:18px;background:linear-gradient(145deg,#102d60,#17275a);color:#fff;box-shadow:0 18px 55px rgba(0,0,0,.38)}
     .daily-invite-popup[hidden],.deposit-modal[hidden]{display:none!important}
     .daily-invite-popup .popup-close{position:absolute;top:9px;right:11px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:20px}
@@ -1099,14 +1111,10 @@
       Wallet
     </a>
 
-    <a href="earn.html" class="nav-link">
-      <span class="nav-icon">⚡</span>
-      Earn
-    </a>
 
-    <a href="earn.html" class="nav-link">
+<a href="earn.html" class="nav-link tasks-main-link">
       <span class="nav-icon">▦</span>
-      Tasks
+      <span><strong>Tasks</strong><small>Explore all earning categories</small></span>
     </a>
 
     <a href="#" class="nav-link">
@@ -1222,7 +1230,10 @@
           <strong id="availableBalance">Withdrawals are not connected yet</strong>
         </div>
         <div class="balance-sub" id="walletCurrencyNote">Loading confirmed wallet transactions...</div>
-        <button class="deposit-button" type="button" onclick="openDepositInfo()">＋ Deposit</button>
+        <div class="wallet-action-row">
+          <button class="deposit-button" type="button" onclick="openDepositInfo()">＋ Deposit</button>
+          <button class="withdraw-button" type="button" onclick="openWithdrawInfo()">↗ Withdraw</button>
+        </div>
 
       </div>
 
@@ -1441,6 +1452,13 @@
       <h2 id="depositModalTitle">Make a deposit</h2>
       <p>Deposits are not yet connected to a verified payment provider. This option is being prepared. Your available balance will only increase after NOVAEARN receives and verifies your payment.</p>
       <div class="deposit-modal-actions"><button type="button" onclick="closeDepositInfo()">Okay</button></div>
+    </div>
+  </div>
+  <div class="deposit-modal" id="withdrawModal" role="dialog" aria-modal="true" aria-labelledby="withdrawModalTitle" hidden onclick="if(event.target===this) closeWithdrawInfo()">
+    <div class="deposit-modal-panel">
+      <h2 id="withdrawModalTitle">Withdraw your balance</h2>
+      <p>Withdrawal requests are not connected yet. Your available balance is shown above. NOVAEARN will enable withdrawals after payout processing and verification to the phone number registered on your account are connected. No withdrawal has been submitted.</p>
+      <div class="deposit-modal-actions"><button type="button" onclick="closeWithdrawInfo()">Okay</button></div>
     </div>
   </div>
 
@@ -1831,6 +1849,8 @@ async function loadAuthenticatedUser() {
 
     function openDepositInfo(){const modal=document.getElementById("depositModal");if(modal)modal.hidden=false;}
     function closeDepositInfo(){const modal=document.getElementById("depositModal");if(modal)modal.hidden=true;}
+    function openWithdrawInfo(){const modal=document.getElementById("withdrawModal");if(modal)modal.hidden=false;}
+    function closeWithdrawInfo(){const modal=document.getElementById("withdrawModal");if(modal)modal.hidden=true;}
 
     async function loadTeamNetwork() {
       const directEl=document.getElementById("teamDirectCount"),activeEl=document.getElementById("teamActiveCount"),rewardsEl=document.getElementById("teamReferralRewards"),note=document.getElementById("teamNetworkNote");
