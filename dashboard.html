@@ -1633,27 +1633,7 @@ async function loadAuthenticatedUser() {
   await loadTeamNetwork();
 }
 
-      if (!supabaseClient) { window.location.href = "login.html"; return; }
-      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-      if (sessionError || !sessionData.session) { window.location.href = "login.html"; return; }
-      const { data: profile, error: profileError } = await supabaseClient
-        .from("profiles")
-        .select("id, username, phone, country, currency, created_at")
-        .eq("id", sessionData.session.user.id)
-        .single();
-      if (profileError || !profile) {
-        console.error("Could not load NOVAEARN profile:", profileError);
-        alert("Your account profile could not be loaded. Please contact support.");
-        await supabaseClient.auth.signOut();
-        window.location.href = "login.html";
-        return;
-      }
-      user = profile;
-      walletCurrency = profile.currency || getCountryInfo(profile.country).currency || "KES";
-      authReady = true;
-      loadUserInformation();
-      await loadWalletTransactions();
-    }    /* ==============================
+          /* ==============================
        COUNTRY INFORMATION
     ============================== */
 
