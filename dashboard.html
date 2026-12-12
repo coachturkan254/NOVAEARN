@@ -1577,6 +1577,7 @@ async function loadAuthenticatedUser() {
 
   loadUserInformation();
   await loadWalletTransactions();
+  await loadTeamNetwork();
 }
 
       if (!supabaseClient) { window.location.href = "login.html"; return; }
