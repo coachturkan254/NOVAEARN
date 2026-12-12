@@ -1025,10 +1025,10 @@
       .welcome-left > div:last-child { min-width:0; }
       .welcome h1 { line-height:1.25; overflow-wrap:anywhere; }
       .welcome p { line-height:1.45; }
-      /* Compact two-column wallet cards on phones */
+      /* Stack compact wallet cards vertically on phones */
       .balance-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 10px !important;
         margin-bottom: 14px;
       }
 
