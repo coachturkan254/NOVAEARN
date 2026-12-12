@@ -1040,7 +1040,7 @@ body.light .icon-button{
       <div id="submissionStatus" role="status" aria-live="polite"></div>
       <div class="submission-actions">
         <button type="button" class="cancel-submit" id="cancelSubmission">Cancel</button>
-        <button type="submit" class="confirm-submit" id="sendSubmission">Send for review</button>
+        <button type="submit" class="confirm-submit" id="sendSubmission">Submit activity</button>
       </div>
     </form>
   </div>
@@ -1297,7 +1297,7 @@ const {data,error}=await supabaseClient.rpc(
 if(error)throw error;
 
 status.textContent =
-  "Task approved! You earned " +
+  "Activity submitted successfully! You earned " +
   data.reward + " " + data.currency +
   ". Your earnings have been updated.";
 
