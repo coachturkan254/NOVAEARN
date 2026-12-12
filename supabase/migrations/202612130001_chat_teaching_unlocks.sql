@@ -65,7 +65,7 @@ select
   end,
   true
 from public.tasks t
-where lower(btrim(t.title)) in ('chatting', 'teaching', 'teach swahili')
+where (lower(btrim(t.title)) like 'chat%' or lower(btrim(t.title)) like 'teach%')
 on conflict (task_id, country)
 do update set
   currency = excluded.currency,
@@ -105,7 +105,7 @@ begin
   from public.tasks t
   where t.id = p_task_id and t.status = 'active';
 
-  if v_task_title is null or lower(btrim(v_task_title)) not in ('chatting', 'teaching', 'teach swahili') then
+  if v_task_title is null or not (lower(btrim(v_task_title)) like 'chat%' or lower(btrim(v_task_title)) like 'teach%') then
     raise exception 'This is not an active Chatting or Teaching task.';
   end if;
 
@@ -158,7 +158,7 @@ begin
   from public.tasks t
   where t.id = new.task_id;
 
-  if v_title in ('chatting', 'teaching', 'teach swahili') then
+  if v_title like 'chat%' or v_title like 'teach%' then
     if not exists (
       select 1 from public.task_unlocks u
       where u.user_id = new.user_id
