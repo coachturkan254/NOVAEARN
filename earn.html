@@ -587,6 +587,10 @@ a{
 body.light .submission-modal{background:#fff;color:#14213d;}
 body.light .submission-modal textarea,body.light .submission-modal input{background:#f8fbff;color:#14213d;}
 
+/* TASKS SECTION INDICATOR */
+.tasks-indicator{display:inline-flex;align-items:center;gap:8px;margin:28px 0 10px;padding:7px 13px;border:1px solid rgba(0,217,255,.28);border-radius:30px;background:linear-gradient(90deg,rgba(23,105,255,.16),rgba(123,53,255,.14));color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.tasks-indicator::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(19,213,138,.7)}
+
 /* FULL TASK CATALOGUE */
 .catalogue-intro{margin:28px 0 16px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .catalogue-intro h2{font-size:22px;margin-bottom:5px}
@@ -988,6 +992,7 @@ body.light .icon-button{
     <section class="featured"><div class="featured-content"><div><h2>🚀 Explore available tasks</h2><p>Choose an active task, read its instructions and follow the requirements before submitting your work.</p></div></div></section>
 
     <!-- COMPLETE NOVAEARN TASK CATALOGUE -->
+    <div class="tasks-indicator" aria-label="All tasks section">All Tasks</div>
     <section class="catalogue-intro">
       <div>
         <h2>All NOVAEARN Task Categories</h2>
