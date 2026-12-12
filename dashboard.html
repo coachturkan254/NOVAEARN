@@ -1642,6 +1642,96 @@
 
       walletTransactions = data || [];
       renderWallet();
+      await loadServiceBalances();
+    }
+
+    async function loadServiceBalances() {
+      const serviceElements = {
+        chatting: "chattingServiceBalance",
+        teaching: "teachingServiceBalance",
+        tiktok: "tiktokServiceBalance",
+        youtube: "youtubeServiceBalance",
+        survey: "surveyServiceBalance"
+      };
+      const currency = walletCurrency || user.currency || "KES";
+
+      try {
+        Object.values(serviceElements).forEach(id => {
+          const element = document.getElementById(id);
+          if (element) element.textContent = "Loading...";
+        });
+
+        const { data: submissions, error: submissionError } = await supabaseClient
+          .from("task_submissions")
+          .select("id, task_id")
+          .eq("user_id", user.id)
+          .eq("status", "approved");
+
+        if (submissionError) throw submissionError;
+
+        const approved = submissions || [];
+        if (!approved.length) {
+          Object.values(serviceElements).forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = money(0, currency);
+          });
+          return;
+        }
+
+        const taskIds = [...new Set(approved.map(item => item.task_id).filter(Boolean))];
+        const { data: tasks, error: taskError } = await supabaseClient
+          .from("tasks")
+          .select("id, title")
+          .in("id", taskIds);
+
+        if (taskError) throw taskError;
+
+        const taskById = new Map((tasks || []).map(task => [task.id, task]));
+        const approvedTaskIds = new Map(approved.map(item => [item.id, item.task_id]));
+        const serviceTotals = {
+          chatting: 0,
+          teaching: 0,
+          tiktok: 0,
+          youtube: 0,
+          survey: 0
+        };
+
+        const titleToService = title => {
+          const value = String(title || "").trim().toLowerCase();
+          if (value === "chatting") return "chatting";
+          if (value === "teaching" || value === "teach swahili") return "teaching";
+          if (value === "tiktok videos") return "tiktok";
+          if (value === "youtube videos") return "youtube";
+          if (value === "online survey" || value === "survey" || value === "surveys") return "survey";
+          return null;
+        };
+
+        walletTransactions.forEach(transaction => {
+          if (
+            transaction.transaction_type !== "task_reward" ||
+            Number(transaction.amount || 0) <= 0 ||
+            transaction.currency !== currency ||
+            !transaction.submission_id ||
+            !approvedTaskIds.has(transaction.submission_id)
+          ) return;
+
+          const taskId = approvedTaskIds.get(transaction.submission_id);
+          const task = taskById.get(taskId);
+          const service = titleToService(task?.title);
+          if (service) serviceTotals[service] += Number(transaction.amount || 0);
+        });
+
+        Object.entries(serviceElements).forEach(([service, id]) => {
+          const element = document.getElementById(id);
+          if (element) element.textContent = money(serviceTotals[service], currency);
+        });
+      } catch (error) {
+        console.error("Could not load cumulative service balances:", error);
+        Object.values(serviceElements).forEach(id => {
+          const element = document.getElementById(id);
+          if (element) element.textContent = "Unavailable";
+        });
+      }
     }
 
     function renderWallet() {
@@ -1873,6 +1963,7 @@ async function loadAuthenticatedUser() {
       }
 
       renderWallet();
+      await loadServiceBalances();
     }
 
     /* ==============================
