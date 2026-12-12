@@ -25,6 +25,7 @@ main{max-width:1250px;margin:auto;padding:28px 22px 60px}.hero{display:flex;just
     <div class="fee"><small>Permanent unlock fee</small><strong id="unlockFee">KES 250</strong><small id="unlockState">Checking access…</small></div>
   </section>
   <div class="notice" id="accessNotice">Checking your account and task access…</div>
+  <button class="finish-btn" id="unlockBtn" type="button" disabled style="margin:0 0 18px;">M-Pesa unlock setup coming soon</button>
   <div class="section-head"><h2 id="profilesTitle">Choose a profile</h2><span id="profileCount">10 profiles</span></div>
   <div class="profiles" id="profilesGrid"><div class="empty">Loading profiles…</div></div>
   <section class="chat-shell" id="chatShell">
@@ -109,7 +110,7 @@ async function init(){
  if(ue){setNotice("Could not verify your task access. Please refresh.",false);renderProfiles();return;}
  unlocked=!!u;
  document.getElementById("unlockState").textContent=unlocked?"Permanently unlocked":"Not yet unlocked";
- if(unlocked)setNotice("This task is permanently unlocked on your account. Choose any profile to begin.",true);
+ if(unlocked){setNotice("This task is permanently unlocked on your account. Choose any profile to begin.",true);document.getElementById("unlockBtn").style.display="none";}
  else setNotice("Unlock fee: "+fee.currency+" "+Number(fee.unlock_amount).toLocaleString()+". Payment is not connected yet, so access remains locked. Once M-Pesa is integrated and payment is verified, your unlock will be permanent.",false);
  renderProfiles();
 }
@@ -142,7 +143,7 @@ document.getElementById("chatForm").addEventListener("submit",async e=>{
   if(!data||!data.reply)throw new Error(data?.error||"The AI chat service did not return a reply.");
   messages.push({role:"assistant",content:data.reply});addBubble("bot",data.reply);document.getElementById("chatStatus").textContent="";
  }catch(err){
-  console.error("NOVAEARN bot error:",err);messages.pop();messages.pop();userTurns=Math.max(0,userTurns-1);addBubble("bot","Sorry, I couldn't respond just now. Please send your message again in a moment.");document.getElementById("chatStatus").textContent="Chat service unavailable. Check the AI function setup.";
+  console.error("NOVAEARN bot error:",err);messages.pop();userTurns=Math.max(0,userTurns-1);addBubble("bot","Sorry, I couldn't respond just now. Please send your message again in a moment.");document.getElementById("chatStatus").textContent="Chat service unavailable. Check the AI function setup.";
  }
  sending=false;document.getElementById("sendBtn").disabled=false;input.disabled=false;input.focus();updateProgress();
 });
