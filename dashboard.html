@@ -1179,20 +1179,21 @@
 
     <nav aria-label="Main navigation">
       <a href="dashboard.html" class="nav-link dashboard-nav-link" onclick="closeSidebar()"><span class="nav-icon">🏠</span><span>Dashboard</span></a>
+      <a href="earn.html#task-international-conversations" class="nav-link"><span class="nav-icon">💬</span><span>Chatting</span></a>
+      <a href="earn.html#task-teach-language" class="nav-link"><span class="nav-icon">🎓</span><span id="teachLanguageMenuLabel">Teach Swahili</span></a>
       <a href="earn.html#task-ai-training" class="nav-link"><span class="nav-icon">🤖</span><span>AI Training</span></a>
-      <a href="earn.html#task-referral-activities" class="nav-link"><span class="nav-icon">👥</span><span>Referral Activities</span></a>
-      <a href="earn.html#task-video-activities" class="nav-link"><span class="nav-icon">▶️</span><span>Video Activities</span></a>
+      <a href="earn.html#task-referral-activities" class="nav-link"><span class="nav-icon">👥</span><span>Team</span></a>
+      <a href="earn.html#task-video-activities" class="nav-link"><span class="nav-icon">▶️</span><span>YouTube Videos</span></a>
+      <a href="earn.html#task-tiktok-videos" class="nav-link"><span class="nav-icon">🎵</span><span>TikTok Videos</span></a>
       <a href="earn.html#task-chatting-activities" class="nav-link"><span class="nav-icon">💬</span><span>Chatting Activities</span></a>
-      <a href="earn.html#task-international-conversations" class="nav-link"><span class="nav-icon">🌍</span><span>International Conversations</span></a>
-      <a href="earn.html#task-hotel-travel-reviews" class="nav-link"><span class="nav-icon">🏨</span><span>Hotel &amp; Travel Reviews</span></a>
+      <a href="earn.html#task-hotel-travel-reviews" class="nav-link"><span class="nav-icon">🏨</span><span>Hotel Reviews</span></a>
       <a href="earn.html#task-surveys" class="nav-link"><span class="nav-icon">📋</span><span>Surveys</span></a>
       <a href="earn.html#task-learning-activities" class="nav-link"><span class="nav-icon">📚</span><span>Learning Activities</span></a>
       <a href="earn.html#task-writing-blogging" class="nav-link"><span class="nav-icon">✍️</span><span>Writing &amp; Blogging</span></a>
       <a href="earn.html#task-data-document-work" class="nav-link"><span class="nav-icon">📄</span><span>Data &amp; Document Work</span></a>
       <a href="earn.html#task-reviews-testing" class="nav-link"><span class="nav-icon">🧪</span><span>Reviews &amp; Testing</span></a>
       <a href="earn.html#task-language-activities" class="nav-link"><span class="nav-icon">🗣️</span><span>Language Activities</span></a>
-      <a href="earn.html#task-teach-language" class="nav-link"><span class="nav-icon">🎓</span><span>Teach Your Language</span></a>
-      <a href="earn.html#task-games-competitions" class="nav-link"><span class="nav-icon">🎮</span><span>Games &amp; Competitions</span></a>
+      <a href="earn.html#task-games-competitions" class="nav-link"><span class="nav-icon">🎮</span><span>Games</span></a>
       <a href="earn.html#task-app-reviews" class="nav-link"><span class="nav-icon">📱</span><span>App Reviews</span></a>
 
       <div class="nav-title">FEATURES</div>
@@ -1758,6 +1759,12 @@ async function loadAuthenticatedUser() {
 
       const selector = document.getElementById("countrySelect");
       if (selector) selector.value = info.code;
+      const teachLabel = document.getElementById("teachLanguageMenuLabel");
+      if (teachLabel) {
+        const countryName = user.country || "Kenya";
+        const languageByCountry = {Kenya:"Swahili",Ghana:"Twi",Cameroon:"French",Uganda:"Luganda","United States":"English"};
+        teachLabel.textContent = "Teach " + (languageByCountry[countryName] || "Your Language");
+      }
     }
 
     /* ==============================
