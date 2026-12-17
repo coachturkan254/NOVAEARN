@@ -1103,18 +1103,27 @@ function configureTaskActivity(task){
   const intro='<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px;"><strong style="color:var(--text);">Task details</strong><br>'+escapeTaskHtml(description||"Complete the activity below.")+'<br><br><strong style="color:var(--text);">Instructions</strong><br>'+escapeTaskHtml(instructions||"Follow the activity below and answer honestly.")+'</p>';
   const field=(id,title,placeholder)=>'<label for="'+id+'" style="display:block;font-weight:700;margin:12px 0 6px;">'+title+'</label><textarea id="'+id+'" required maxlength="1200" style="width:100%;min-height:72px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#06142f;color:white;font:inherit;" placeholder="'+placeholder+'"></textarea>';
   if(kind==="survey"){
-    label.textContent="Additional comments (optional)";
-    answer.required=false;answer.minLength=0;answer.placeholder="Any extra feedback you would like to share (optional).";
+    label.textContent="Survey answers";
+    answer.required=false;answer.minLength=0;answer.value="";answer.style.display="none";
+    label.style.display="none";
     const questions=[
-      ["survey1","1. How often do you use products or services like the one being discussed?","e.g. Daily, weekly, monthly, rarely"],
-      ["survey2","2. What matters most to you when choosing this type of product or service?","Share your main consideration"],
-      ["survey3","3. How satisfied are you with your current experience?","Explain your satisfaction level"],
-      ["survey4","4. What is one thing that could be improved?","Describe one improvement"],
-      ["survey5","5. Would you recommend this type of product or service to someone else? Why?","Give your honest reason"],
-      ["survey6","6. Is there anything else you would like the provider to know?","Your final feedback"]
+      {id:"q1",title:"1. What is the colour of grass?",options:[["Green","Green"],["Blue","Blue"],["Red","Red"],["Black","Black"]]},
+      {id:"q2",title:"2. How many sides does a square have?",options:[["3","3"],["4","4"],["5","5"],["6","6"]]},
+      {id:"q3",title:"3. In which direction does the sun rise?",options:[["West","West"],["North","North"],["East","East"],["South","South"]]},
+      {id:"q4",title:"4. How many legs does a fish have?",options:[["0","0"],["2","2"],["4","4"],["6","6"]]},
+      {id:"q5",title:"5. What colour is a ripe banana usually?",options:[["Purple","Purple"],["Yellow","Yellow"],["Blue","Blue"],["Black","Black"]]}
     ];
-    panel.innerHTML=intro+'<p style="font-weight:800;margin:8px 0;color:var(--cyan);">Survey — answer all 6 questions</p>'+questions.map(q=>field(q[0],q[1],q[2])).join("");
-  }else if(kind==="chat"){
+    panel.innerHTML=intro+
+      '<p style="font-weight:800;margin:8px 0 14px;color:var(--cyan);">Quick Survey — 5 easy questions</p>'+
+      '<p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Choose one answer for every question. Each correct answer earns 20 KES. Maximum reward: 100 KES.</p>'+
+      questions.map(q=>'<fieldset style="border:0;padding:0;margin:16px 0;"><legend style="font-weight:700;margin-bottom:9px;">'+q.title+'</legend>'+
+        q.options.map(o=>'<label style="display:flex;align-items:center;gap:9px;padding:9px 11px;margin:6px 0;border:1px solid var(--border);border-radius:9px;cursor:pointer;"><input type="radio" name="'+q.id+'" value="'+o[1]+'" required style="accent-color:var(--cyan);">'+o[0]+'</label>').join("")+
+      '</fieldset>').join("");
+  }else{
+    answer.style.display="";
+    label.style.display="";
+  }
+  if(kind==="chat"){
     label.textContent="Your completed conversation / response";
     answer.required=true;answer.minLength=10;answer.placeholder="Describe the conversation activity and your response in your own words.";
     panel.innerHTML=intro+'<p style="font-weight:800;color:var(--cyan);margin:8px 0;">Chatting activity</p><p style="font-size:13px;line-height:1.55;color:var(--muted);">Respond naturally to the task prompt. Be respectful, stay on topic, and do not share private contact details or sensitive personal information. If a conversation partner or chat link is not supplied in the task instructions, an administrator must publish one before this can be treated as a live partner-chat session.</p>';
@@ -1147,7 +1156,7 @@ function openSubmissionForm(task){
   document.getElementById("submissionStatus").textContent="Complete the activity and submit your answers. The system currently credits eligible submissions automatically.";
   document.getElementById("sendSubmission").disabled=false;
   document.getElementById("submissionModal").classList.add("open");
-  const first=document.querySelector("#taskActivityFields textarea");
+  const first=document.querySelector('#taskActivityFields input[type="radio"]');
   (first||document.getElementById("submissionText")).focus();
 }
 function closeSubmissionForm(){
@@ -1159,10 +1168,14 @@ function collectTaskAnswers(){
   const kind=task?taskKind(task):"general";
   const get=id=>(document.getElementById(id)?.value||"").trim();
   if(kind==="survey"){
-    const ids=["survey1","survey2","survey3","survey4","survey5","survey6"];
-    const missing=ids.find(id=>!get(id));
-    if(missing)throw new Error("Please answer all 6 survey questions before submitting.");
-    return ids.map((id,index)=>(index+1)+". "+get(id)).join("\\n")+ (get("submissionText")?"\\nAdditional comments: "+get("submissionText"):"");
+    const ids=["q1","q2","q3","q4","q5"];
+    const answers={};
+    for(const id of ids){
+      const selected=document.querySelector('input[name="'+id+'"]:checked');
+      if(!selected)throw new Error("Please answer all five survey questions before submitting.");
+      answers[id]=selected.value;
+    }
+    return JSON.stringify(answers);
   }
   if(kind==="video"){
     const ids=["video1","video2","video3"];
@@ -1296,10 +1309,9 @@ const {data,error}=await supabaseClient.rpc(
 
 if(error)throw error;
 
-status.textContent =
-  "Activity submitted successfully! You earned " +
-  data.reward + " " + data.currency +
-  ". Your earnings have been updated.";
+status.textContent = data.correct_answers !== null && data.correct_answers !== undefined
+  ? "Survey completed! You got " + data.correct_answers + "/5 correct and earned " + data.reward + " " + data.currency + "."
+  : "Activity submitted successfully! You earned " + data.reward + " " + data.currency + ". Your earnings have been updated.";
 
 document.getElementById("submissionText").value="";
 document.getElementById("evidenceUrl").value="";
@@ -1307,7 +1319,7 @@ setTimeout(closeSubmissionForm,1800);
 
   }catch(error){
     console.error("Task submission failed:",error);
-    status.textContent="We could not send your submission. Please check your connection and try again.";
+    status.textContent=error.message||"We could not send your submission. Please check your connection and try again.";
     button.disabled=false;
   }
 });
