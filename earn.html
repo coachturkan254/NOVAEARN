@@ -569,6 +569,18 @@ a{
     transform:scale(1.04);
 }
 
+/* TASK UNLOCK MODAL */
+.unlock-state{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800}
+.unlock-state.locked{background:rgba(255,189,50,.12);color:var(--gold)}
+.unlock-state.unlocked{background:rgba(19,213,138,.12);color:var(--green)}
+.unlock-modal{width:min(100%,460px);background:#0b2147;border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.unlock-modal h2{margin-bottom:9px}
+.unlock-modal p{color:var(--muted);line-height:1.55;margin:10px 0}
+.unlock-price{font-size:27px;font-weight:900;color:var(--cyan);margin:16px 0}
+.unlock-warning{padding:12px;border-radius:11px;background:rgba(255,189,50,.09);border:1px solid rgba(255,189,50,.25);color:#ffe0a0;font-size:13px;line-height:1.5}
+.unlock-close{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-weight:800;cursor:pointer}
+body.light .unlock-modal{background:#fff;color:#14213d}
+
 /* TASK SUBMISSION MODAL */
 .modal-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.72);padding:20px;align-items:center;justify-content:center;}
 .modal-overlay.open{display:flex;}
@@ -1026,6 +1038,18 @@ body.light .icon-button{
 
 
 
+<!-- TASK UNLOCK DIALOG -->
+<div class="modal-overlay" id="unlockModal" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+  <div class="unlock-modal">
+    <h2 id="unlockTitle">🔒 Unlock this task</h2>
+    <p id="unlockTaskName"></p>
+    <div class="unlock-price" id="unlockPrice"></div>
+    <p>This is a one-time payment. Once your payment is verified and the task is unlocked, you keep permanent access to it.</p>
+    <div class="unlock-warning" id="unlockNotice">Payment checkout is not connected yet. No payment has been requested or taken. Please do not send money to anyone claiming to unlock this task.</div>
+    <button type="button" class="unlock-close" id="closeUnlockModal">Close</button>
+  </div>
+</div>
+
 <!-- TASK SUBMISSION DIALOG -->
 <div class="modal-overlay" id="submissionModal" role="dialog" aria-modal="true" aria-labelledby="submissionTitle">
   <div class="submission-modal">
@@ -1052,6 +1076,8 @@ body.light .icon-button{
 const supabaseClient = window.novaearnSupabase;
 let user = null;
 let tasks = [];
+let taskUnlocks = new Set();
+let unlockFees = new Map();
 const countryInfo = {
   KE:{country:"Kenya",flag:"🇰🇪",currency:"KES"},
   GH:{country:"Ghana",flag:"🇬🇭",currency:"GHS"},
@@ -1143,6 +1169,18 @@ function configureTaskActivity(task){
     panel.innerHTML=intro;
   }
 }
+function isTaskUnlocked(taskId){return taskUnlocks.has(String(taskId));}
+function showUnlockDialog(task){
+  const fee=unlockFees.get(String(task.id));
+  document.getElementById("unlockTaskName").textContent=task.title||"Selected task";
+  document.getElementById("unlockPrice").textContent=fee
+    ? String(fee.currency||user.currency||"")+" "+Number(fee.unlock_amount).toLocaleString()
+    : "Unlock price unavailable";
+  document.getElementById("unlockNotice").textContent=fee
+    ? "The one-time unlock price is shown above. Payment checkout is not connected yet, so no payment has been requested or taken. Do not send money manually. Your access will be enabled after a verified unlock is recorded."
+    : "An unlock price has not yet been configured for "+(user.country||"your country")+". You cannot unlock this task yet. No payment will be requested.";
+  document.getElementById("unlockModal").classList.add("open");
+}
 function showTaskInstructions(taskId){
   const task=tasks.find(item=>item.id===taskId);if(!task)return;
   openSubmissionForm(task);
@@ -1199,14 +1237,55 @@ function renderTasks(rows){
     const top=document.createElement("div");top.className="card-top";const icon=document.createElement("div");icon.className="activity-icon";icon.textContent=categoryIcon(task.category);const badge=document.createElement("span");badge.className="badge";badge.textContent=categoryLabel(task.category);top.append(icon,badge);
     const title=document.createElement("h3");title.textContent=task.title||"Untitled task";const description=document.createElement("p");description.textContent=task.description||"Open this task to read its instructions.";
     const row=document.createElement("div");row.className="reward-row";const reward=document.createElement("div");reward.className="reward";const small=document.createElement("small");small.textContent="Listed task reward";const strong=document.createElement("strong");const amount=Number(task.reward_amount);strong.textContent=(task.currency||user.currency||"KES")+" "+(Number.isFinite(amount)?amount.toLocaleString():"—");reward.append(small,strong);
-    const button=document.createElement("button");button.className="start-btn";button.type="button";button.textContent="View task";button.addEventListener("click",()=>{const title=String(task.title||"").toLowerCase();if(title.includes("chat")){window.location.href="conversation.html?mode=chatting";return;}if(title.includes("teach")){window.location.href="conversation.html?mode=teaching";return;}showTaskInstructions(task.id);});row.append(reward,button);card.append(top,title,description,row);grid.appendChild(card);
+    const unlocked=isTaskUnlocked(task.id);
+    const fee=unlockFees.get(String(task.id));
+    const lockLabel=document.createElement("span");
+    lockLabel.className="unlock-state "+(unlocked?"unlocked":"locked");
+    lockLabel.textContent=unlocked?"✓ Permanently unlocked":(fee?"🔒 Locked":"🔒 Price not configured");
+    const button=document.createElement("button");
+    button.className="start-btn";button.type="button";
+    button.textContent=unlocked?"Open task":(fee?"Unlock task":"Unavailable");
+    button.disabled=!unlocked&&!fee;
+    button.addEventListener("click",()=>{
+      if(!isTaskUnlocked(task.id)){showUnlockDialog(task);return;}
+      const taskTitle=String(task.title||"").toLowerCase();
+      if(taskTitle.includes("chat")){window.location.href="conversation.html?mode=chatting";return;}
+      if(taskTitle.includes("teach")){window.location.href="conversation.html?mode=teaching";return;}
+      showTaskInstructions(task.id);
+    });
+    const taskMeta=document.createElement("div");taskMeta.style.display="flex";taskMeta.style.flexDirection="column";taskMeta.style.alignItems="flex-end";taskMeta.style.gap="8px";taskMeta.append(lockLabel,button);
+    row.append(reward,taskMeta);card.append(top,title,description,row);grid.appendChild(card);
   });
   applyActivityFilters();
 }
+async function loadTaskUnlockData(){
+  const [feesResult,unlocksResult]=await Promise.all([
+    supabaseClient.from("country_task_unlock_fees").select("task_id,unlock_amount,currency").eq("country",user.country).eq("is_active",true),
+    supabaseClient.from("task_unlocks").select("task_id").eq("user_id",user.id)
+  ]);
+  if(feesResult.error)throw feesResult.error;
+  if(unlocksResult.error)throw unlocksResult.error;
+  unlockFees=new Map((feesResult.data||[]).map(item=>[String(item.task_id),item]));
+  taskUnlocks=new Set((unlocksResult.data||[]).map(item=>String(item.task_id)));
+}
 async function loadTasks(){
   const grid=document.getElementById("activityGrid");
-  try{const {data,error}=await supabaseClient.from("tasks").select("id,title,description,category,instructions,reward_amount,currency,status,created_at").eq("status","active").order("created_at",{ascending:false});if(error)throw error;tasks=data||[];renderTasks(tasks);if(["#task-online-survey","#task-surveys"].includes(window.location.hash)){const surveyCard=document.getElementById("task-online-survey");if(surveyCard){surveyCard.scrollIntoView({behavior:"smooth",block:"center"});surveyCard.style.outline="2px solid var(--cyan)";surveyCard.style.outlineOffset="5px";surveyCard.querySelector(".start-btn")?.focus({preventScroll:true});}else{document.querySelector("#task-surveys")?.scrollIntoView({behavior:"smooth",block:"center"});}}}
-  catch(error){console.error("Could not load NOVAEARN tasks:",error);grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks right now. Please refresh the page and try again.</p>';document.getElementById("activityCount").textContent="Tasks unavailable";}
+  try{
+    await loadTaskUnlockData();
+    const {data,error}=await supabaseClient.from("tasks").select("id,title,description,category,instructions,reward_amount,currency,status,created_at").eq("status","active").order("created_at",{ascending:false});
+    if(error)throw error;
+    tasks=data||[];
+    renderTasks(tasks);
+    if(["#task-online-survey","#task-surveys"].includes(window.location.hash)){
+      const surveyCard=document.getElementById("task-online-survey");
+      if(surveyCard){surveyCard.scrollIntoView({behavior:"smooth",block:"center"});surveyCard.style.outline="2px solid var(--cyan)";surveyCard.style.outlineOffset="5px";surveyCard.querySelector(".start-btn")?.focus({preventScroll:true});}
+      else{document.querySelector("#task-surveys")?.scrollIntoView({behavior:"smooth",block:"center"});}
+    }
+  }catch(error){
+    console.error("Could not load NOVAEARN tasks and unlocks:",error);
+    grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks or their unlock status right now. Please refresh the page and try again.</p>';
+    document.getElementById("activityCount").textContent="Tasks unavailable";
+  }
 }
 async function loadAuthenticatedUser(){
   if(!supabaseClient){
@@ -1285,6 +1364,8 @@ async function changeCountry(){
   if(error){showMessage("Your country preference could not be saved. Please try again.");return;}user.country=info.country;user.currency=info.currency;showMessage("Country and currency preference updated.");
 }
 document.getElementById("cancelSubmission").addEventListener("click",closeSubmissionForm);
+document.getElementById("closeUnlockModal").addEventListener("click",()=>document.getElementById("unlockModal").classList.remove("open"));
+document.getElementById("unlockModal").addEventListener("click",event=>{if(event.target.id==="unlockModal")document.getElementById("unlockModal").classList.remove("open");});
 document.getElementById("submissionModal").addEventListener("click",event=>{if(event.target.id==="submissionModal")closeSubmissionForm();});
 document.getElementById("submissionForm").addEventListener("submit",async event=>{
   event.preventDefault();
