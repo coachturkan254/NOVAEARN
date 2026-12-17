@@ -1268,6 +1268,40 @@ async function loadTaskUnlockData(){
   unlockFees=new Map((feesResult.data||[]).map(item=>[String(item.task_id),item]));
   taskUnlocks=new Set((unlocksResult.data||[]).map(item=>String(item.task_id)));
 }
+function scrollToSelectedTask(){
+  const hash=String(window.location.hash||"").replace(/^#/,"");
+  if(!hash)return;
+  const taskAliases={
+    "task-ai-training":["ai training"],
+    "task-referral-activities":["invite a friend","referral"],
+    "task-video-activities":["youtube videos","video learning"],
+    "task-tiktok-videos":["tiktok videos"],
+    "task-chatting-activities":["chatting"],
+    "task-hotel-travel-reviews":["hotel reviews"],
+    "task-online-survey":["online survey","survey"],
+    "task-surveys":["online survey","survey"],
+    "task-learning-activities":["learning activity","video learning"],
+    "task-writing-blogging":["writing & blogging","writing and blogging"],
+    "task-data-document-work":["data & document work","data and document work"],
+    "task-reviews-testing":["app reviews","hotel reviews"],
+    "task-language-activities":["teaching"],
+    "task-games-competitions":["games"],
+    "task-app-reviews":["app reviews"]
+  };
+  const aliases=taskAliases[hash];
+  if(!aliases)return;
+  const match=tasks.find(task=>{
+    const title=String(task.title||"").toLowerCase().trim();
+    return aliases.some(alias=>title===alias);
+  });
+  if(!match)return;
+  const card=[...document.querySelectorAll(".activity-card")].find(el=>el.dataset.name.startsWith(String(match.title||"").toLowerCase()));
+  if(!card)return;
+  card.scrollIntoView({behavior:"smooth",block:"center"});
+  card.style.outline="2px solid var(--cyan)";
+  card.style.outlineOffset="5px";
+  card.querySelector(".start-btn")?.focus({preventScroll:true});
+}
 async function loadTasks(){
   const grid=document.getElementById("activityGrid");
   try{
@@ -1276,14 +1310,10 @@ async function loadTasks(){
     if(error)throw error;
     tasks=data||[];
     renderTasks(tasks);
-    if(["#task-online-survey","#task-surveys"].includes(window.location.hash)){
-      const surveyCard=document.getElementById("task-online-survey");
-      if(surveyCard){surveyCard.scrollIntoView({behavior:"smooth",block:"center"});surveyCard.style.outline="2px solid var(--cyan)";surveyCard.style.outlineOffset="5px";surveyCard.querySelector(".start-btn")?.focus({preventScroll:true});}
-      else{document.querySelector("#task-surveys")?.scrollIntoView({behavior:"smooth",block:"center"});}
-    }
+    requestAnimationFrame(()=>scrollToSelectedTask());
   }catch(error){
     console.error("Could not load NOVAEARN tasks and unlocks:",error);
-    grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks or their unlock status right now. Please refresh the page and try again.</p>';
+    grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks right now. Please refresh the page and try again.</p>';
     document.getElementById("activityCount").textContent="Tasks unavailable";
   }
 }
