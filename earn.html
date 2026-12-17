@@ -1195,7 +1195,7 @@ function renderTasks(rows){
   if(!rows.length){grid.innerHTML='<p style="color:var(--muted);grid-column:1/-1;">There are currently no active tasks. Please check again later.</p>';document.getElementById("activityCount").textContent="0 tasks";document.querySelector(".categories").innerHTML="";return;}
   buildCategoryFilters(rows);
   rows.forEach(task=>{
-    const card=document.createElement("article");card.className="activity-card";card.dataset.category=categoryKey(task.category);card.dataset.name=[task.title,task.description,task.category].join(" ").toLowerCase();
+    const card=document.createElement("article");card.className="activity-card";if(String(task.title||"").toLowerCase().trim()==="online survey")card.id="task-online-survey";card.dataset.category=categoryKey(task.category);card.dataset.name=[task.title,task.description,task.category].join(" ").toLowerCase();
     const top=document.createElement("div");top.className="card-top";const icon=document.createElement("div");icon.className="activity-icon";icon.textContent=categoryIcon(task.category);const badge=document.createElement("span");badge.className="badge";badge.textContent=categoryLabel(task.category);top.append(icon,badge);
     const title=document.createElement("h3");title.textContent=task.title||"Untitled task";const description=document.createElement("p");description.textContent=task.description||"Open this task to read its instructions.";
     const row=document.createElement("div");row.className="reward-row";const reward=document.createElement("div");reward.className="reward";const small=document.createElement("small");small.textContent="Listed task reward";const strong=document.createElement("strong");const amount=Number(task.reward_amount);strong.textContent=(task.currency||user.currency||"KES")+" "+(Number.isFinite(amount)?amount.toLocaleString():"—");reward.append(small,strong);
@@ -1205,7 +1205,7 @@ function renderTasks(rows){
 }
 async function loadTasks(){
   const grid=document.getElementById("activityGrid");
-  try{const {data,error}=await supabaseClient.from("tasks").select("id,title,description,category,instructions,reward_amount,currency,status,created_at").eq("status","active").order("created_at",{ascending:false});if(error)throw error;tasks=data||[];renderTasks(tasks);}
+  try{const {data,error}=await supabaseClient.from("tasks").select("id,title,description,category,instructions,reward_amount,currency,status,created_at").eq("status","active").order("created_at",{ascending:false});if(error)throw error;tasks=data||[];renderTasks(tasks);if(window.location.hash==="#task-online-survey"){const surveyCard=document.getElementById("task-online-survey");if(surveyCard){surveyCard.scrollIntoView({behavior:"smooth",block:"center"});surveyCard.style.outline="2px solid var(--cyan)";surveyCard.style.outlineOffset="5px";}}}
   catch(error){console.error("Could not load NOVAEARN tasks:",error);grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks right now. Please refresh the page and try again.</p>';document.getElementById("activityCount").textContent="Tasks unavailable";}
 }
 async function loadAuthenticatedUser(){
