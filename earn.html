@@ -1205,7 +1205,7 @@ function renderTasks(rows){
 }
 async function loadTasks(){
   const grid=document.getElementById("activityGrid");
-  try{const {data,error}=await supabaseClient.from("tasks").select("id,title,description,category,instructions,reward_amount,currency,status,created_at").eq("status","active").order("created_at",{ascending:false});if(error)throw error;tasks=data||[];renderTasks(tasks);if(window.location.hash==="#task-online-survey"){const surveyCard=document.getElementById("task-online-survey");if(surveyCard){surveyCard.scrollIntoView({behavior:"smooth",block:"center"});surveyCard.style.outline="2px solid var(--cyan)";surveyCard.style.outlineOffset="5px";}}}
+  try{const {data,error}=await supabaseClient.from("tasks").select("id,title,description,category,instructions,reward_amount,currency,status,created_at").eq("status","active").order("created_at",{ascending:false});if(error)throw error;tasks=data||[];renderTasks(tasks);if(["#task-online-survey","#task-surveys"].includes(window.location.hash)){const surveyCard=document.getElementById("task-online-survey");if(surveyCard){surveyCard.scrollIntoView({behavior:"smooth",block:"center"});surveyCard.style.outline="2px solid var(--cyan)";surveyCard.style.outlineOffset="5px";surveyCard.querySelector(".start-btn")?.focus({preventScroll:true});}else{document.querySelector("#task-surveys")?.scrollIntoView({behavior:"smooth",block:"center"});}}}
   catch(error){console.error("Could not load NOVAEARN tasks:",error);grid.innerHTML='<p style="color:var(--danger);grid-column:1/-1;">We could not load tasks right now. Please refresh the page and try again.</p>';document.getElementById("activityCount").textContent="Tasks unavailable";}
 }
 async function loadAuthenticatedUser(){
