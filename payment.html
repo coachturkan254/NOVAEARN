@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVAEARN — Account Activation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#06142f,#123b79 58%,#1769ff);color:#17233b}
+.card{width:100%;max-width:560px;background:#fff;border-radius:22px;padding:30px;box-shadow:0 18px 55px #00102b55}
+.brand{text-align:center;color:#1769ff;font-size:27px;font-weight:800;letter-spacing:1px;margin-bottom:8px}
+h1{text-align:center;font-size:25px;margin:8px 0 12px;color:#10264a}
+.intro{text-align:center;line-height:1.6;color:#53627a;margin:0 0 22px}
+.steps{padding:0;margin:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;position:relative;padding:13px 12px 13px 52px;margin:9px 0;background:#f3f7ff;border-radius:12px;line-height:1.45}
+.steps li:before{content:counter(step);position:absolute;left:13px;top:11px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#1769ff;color:white;font-weight:700}
+.detail{font-weight:800;color:#10264a}
+.notice{margin-top:20px;padding:15px;border-left:4px solid #1769ff;background:#eef5ff;border-radius:8px;line-height:1.55;color:#34445f}
+.btn{display:block;text-align:center;text-decoration:none;margin-top:18px;padding:14px;border-radius:11px;background:#1769ff;color:white;font-weight:700}
+.small{text-align:center;font-size:13px;color:#718096;margin:17px 0 0}
+@media(max-width:480px){.card{padding:23px 18px}.brand{font-size:24px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">NOVAEARN</div>
+<h1>Account Activation Payment</h1>
+<p class="intro" id="greeting">Welcome! Complete the payment procedure below to activate your account.</p>
+<ol class="steps">
+<li>Go to <span class="detail">Lipa na M-Pesa</span>.</li>
+<li>Select <span class="detail">Buy Goods and Services</span>.</li>
+<li>Enter Till Number <span class="detail">1885896</span>.</li>
+<li>Confirm the business name <span class="detail">Ian*</span>.</li>
+<li>Enter your M-Pesa PIN and complete the payment.</li>
+<li>Send your payment screenshot and payment details to the NOVAEARN administrator.</li>
+</ol>
+<div class="notice"><strong>Important:</strong> Your account will remain pending until the administrator verifies your payment and activates it. Once activated, you can log in to NOVAEARN.</div>
+<a class="btn" href="login.html">Go to Login</a>
+<p class="small">If you have already sent your payment details, please wait for verification.</p>
+</main>
+<script>
+const params=new URLSearchParams(window.location.search);
+const country=(params.get("country")||"").trim().toLowerCase();
+const username=(params.get("username")||"").trim();
+if(country&&country!=="kenya"){
+ window.location.replace("https://selar.com/kk379w6707");
+}else if(username){
+ document.getElementById("greeting").textContent="Hi "+username+", complete the payment below to activate your account.";
+}
+</script>
+</body>
+</html>
