@@ -779,6 +779,25 @@ body.light .icon-button{
         gap:7px;
     }
 }
+
+/* NOVAEARN VIDEO LIBRARIES */
+.nova-video-library{margin:16px 0 20px;padding:15px;border:1px solid var(--border);border-radius:15px;background:rgba(255,255,255,.025)}
+.nova-video-library h3{font-size:17px;margin-bottom:6px;color:var(--text)}
+.nova-video-library>p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.nova-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nova-video-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:rgba(6,20,47,.7);transition:border-color .2s,transform .2s}
+.nova-video-card:hover,.nova-video-card.selected{border-color:var(--cyan);transform:translateY(-2px)}
+.nova-video-thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#12366e,#542d89);overflow:hidden}
+.nova-video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.video-thumb-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:white;background:radial-gradient(circle at 70% 25%,rgba(255,255,255,.15),transparent 30%),linear-gradient(135deg,#142b57,#7b245d)}
+.video-thumb-placeholder span{font-size:28px}.video-thumb-placeholder small{font-size:9px;letter-spacing:1.2px;font-weight:800}
+.nova-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.72);color:white;font-size:15px;padding-left:3px;border:1px solid rgba(255,255,255,.6)}
+.nova-video-copy{padding:10px;display:flex;flex-direction:column;gap:6px}
+.nova-video-copy strong{font-size:12px;line-height:1.4;color:var(--text)}
+.nova-video-copy small{font-size:10px;color:var(--muted)}
+.nova-watch{font-size:11px;color:var(--cyan);font-weight:800}
+.nova-video-selected{margin:12px 0 0!important;padding:10px;border-radius:9px;background:rgba(0,217,255,.07);color:var(--cyan)!important}
+@media(max-width:560px){.nova-video-grid{grid-template-columns:1fr}.nova-video-copy strong{font-size:13px}}
 </style>
 </head>
 
@@ -1116,6 +1135,41 @@ function buildCategoryFilters(rows){
 }
 let selectedTaskId=null;
 function escapeTaskHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+const videoLibraries = {
+  youtube: [
+    {title:"Jack Ma — Ideas & Technology Can Change the World",creator:"Jack Ma",url:"https://www.youtube.com/watch?v=euxJhgYZXL8",id:"euxJhgYZXL8"},
+    {title:"Jack Ma — An Insight, An Idea",creator:"Jack Ma",url:"https://www.youtube.com/watch?v=0L1bQWxtLJM",id:"0L1bQWxtLJM"},
+    {title:"Vusi Thembekwayo — How to Pitch Your Business",creator:"Vusi Thembekwayo",url:"https://www.youtube.com/watch?v=PgbjBI8RpkU",id:"PgbjBI8RpkU"},
+    {title:"Vusi Thembekwayo — The Most Important Skill in Business",creator:"Vusi Thembekwayo",url:"https://www.youtube.com/watch?v=gauePNrS6JU",id:"gauePNrS6JU"},
+    {title:"Vusi Thembekwayo — Why Most Entrepreneurs Fail",creator:"Vusi Thembekwayo",url:"https://www.youtube.com/watch?v=SQMoLF-O4YY",id:"SQMoLF-O4YY"}
+  ],
+  tiktok: [
+    {title:"How a Bookstore Makes Money",creator:"Vusi Thembekwayo",url:"https://www.tiktok.com/@vusithembekwayo_official/video/7715884724673072436",id:"7715884724673072436"},
+    {title:"Stop Sitting on Inventory",creator:"Vusi Thembekwayo",url:"https://www.tiktok.com/@vusithembekwayo_official/video/7697698201591352597",id:"7697698201591352597"},
+    {title:"Being in Love with the Business",creator:"Vusi Thembekwayo",url:"https://www.tiktok.com/@vusithembekwayo_official/video/7697685385840905478",id:"7697685385840905478"},
+    {title:"The Township Economy",creator:"Vusi Thembekwayo",url:"https://www.tiktok.com/@vusithembekwayo_official/video/7717268901695884564",id:"7717268901695884564"},
+    {title:"Building the Future",creator:"Vusi Thembekwayo",url:"https://www.tiktok.com/@vusithembekwayo_official/video/7704163383096069428",id:"7704163383096069428"}
+  ]
+};
+let selectedVideoForTask = null;
+function videoPlatform(task){
+  const title=String(task.title||"").toLowerCase();
+  return title.includes("tiktok") ? "tiktok" : "youtube";
+}
+function renderVideoLibrary(task){
+  const platform=videoPlatform(task);
+  const videos=videoLibraries[platform];
+  const heading=platform==="youtube"?"Choose a YouTube business video":"Choose a TikTok business video";
+  const cards=videos.map((video,index)=>{
+    const thumbnail=platform==="youtube"
+      ? '<img src="https://img.youtube.com/vi/'+video.id+'/hqdefault.jpg" alt="" loading="lazy">'
+      : '<div class="video-thumb-placeholder"><span>▶</span><small>TIKTOK BUSINESS VIDEO</small></div>';
+    return '<a class="nova-video-card" href="'+video.url+'" target="_blank" rel="noopener noreferrer" data-video-index="'+index+'">'+
+      '<div class="nova-video-thumb">'+thumbnail+'<span class="nova-play">▶</span></div>'+
+      '<div class="nova-video-copy"><strong>'+escapeTaskHtml(video.title)+'</strong><small>'+escapeTaskHtml(video.creator)+' · Video '+(index+1)+'</small><span class="nova-watch">Watch video ↗</span></div></a>';
+  }).join("");
+  return '<section class="nova-video-library"><h3>'+heading+'</h3><p>Open one video, watch it, then return here and answer the questions below.</p><div class="nova-video-grid">'+cards+'</div><p class="nova-video-selected" id="novaVideoSelected">Select and watch one of the five videos above.</p></section>';
+}
 function taskKind(task){
   const title=String(task.title||"").toLowerCase();
   const category=String(task.category||"").toLowerCase();
@@ -1163,9 +1217,21 @@ function configureTaskActivity(task){
   }else if(kind==="video"){
     label.textContent="Additional comments (optional)";
     answer.required=false;answer.minLength=0;answer.placeholder="Optional additional comments about the video.";
-    const link=videoMatch?videoMatch[0].replace(/[),.]+$/,""):"";
-    const videoLink=link?'<p style="margin:10px 0;color:var(--cyan);"><a href="'+escapeTaskHtml(link)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Open the assigned video</a></p>':'<p style="margin:10px 0;color:var(--gold);font-size:13px;">No video URL is published in this task yet. An administrator must add the actual YouTube/TikTok video link to the task instructions before users can watch the assigned video.</p>';
-    panel.innerHTML=intro+'<p style="font-weight:800;color:var(--cyan);margin:8px 0;">Watch the assigned video, then answer:</p>'+videoLink+field("video1","1. What was the main subject of the video?","Describe the main topic.")+field("video2","2. Mention two useful details you noticed.","List two details.")+field("video3","3. What is your opinion or key takeaway?","Share your own takeaway.");
+    panel.innerHTML=intro+renderVideoLibrary(task)+
+      '<p style="font-weight:800;color:var(--cyan);margin:18px 0 8px;">After watching your selected video, answer these questions:</p>'+
+      field("video1","1. What was the main subject of the video?","Describe the main topic.")+
+      field("video2","2. Mention two useful details you noticed.","List two details.")+
+      field("video3","3. What is your opinion or key takeaway?","Share your own takeaway.");
+    panel.querySelectorAll(".nova-video-card").forEach(card=>{
+      card.addEventListener("click",()=>{
+        const index=Number(card.dataset.videoIndex);
+        selectedVideoForTask={...videoLibraries[videoPlatform(task)][index],platform:videoPlatform(task)};
+        panel.querySelectorAll(".nova-video-card").forEach(item=>item.classList.remove("selected"));
+        card.classList.add("selected");
+        const status=document.getElementById("novaVideoSelected");
+        if(status)status.textContent="Selected: "+selectedVideoForTask.title+". Watch it in the new tab, then return and answer all three questions.";
+      });
+    });
   }else if(kind==="learning"){
     label.textContent="Your answers / completed learning work";
     answer.required=true;answer.minLength=10;answer.placeholder="Write your answers and explain what you learned.";
@@ -1194,6 +1260,7 @@ function showTaskInstructions(taskId){
 }
 function openSubmissionForm(task){
   selectedTaskId=task.id;
+  selectedVideoForTask=null;
   document.getElementById("submissionTaskName").textContent=task.title+" — "+(task.currency||user.currency||"KES")+" "+Number(task.reward_amount||0).toLocaleString()+" listed reward";
   document.getElementById("submissionText").value="";
   document.getElementById("evidenceUrl").value="";
@@ -1223,10 +1290,11 @@ function collectTaskAnswers(){
     return JSON.stringify(answers);
   }
   if(kind==="video"){
+    if(!selectedVideoForTask)throw new Error("Please select and watch one of the five videos before submitting.");
     const ids=["video1","video2","video3"];
     const missing=ids.find(id=>!get(id));
     if(missing)throw new Error("Please answer all 3 video questions before submitting.");
-    return ids.map((id,index)=>(index+1)+". "+get(id)).join("\\n");
+    return "Platform: "+selectedVideoForTask.platform.toUpperCase()+"\\nSelected video: "+selectedVideoForTask.title+"\\nVideo link: "+selectedVideoForTask.url+"\\n"+ids.map((id,index)=>(index+1)+". "+get(id)).join("\\n");
   }
   if(kind==="chat"){
     const response=get("submissionText");
