@@ -820,6 +820,11 @@ body.light .icon-button{
 body.light .hotel-review-card{background:#fff}body.light .hotel-feedback-form textarea{background:#f8fbff;color:#14213d}
 @media(max-width:650px){.hotel-review-grid{grid-template-columns:1fr}.hotel-review-photo{height:190px}.hotel-review-actions button{font-size:11px}}
 
+
+/* Direct task links open the selected activity, never the Earn catalogue. */
+body.task-route .topbar,body.task-route .layout{display:none!important;}
+body.task-route .modal-overlay.open{z-index:5000;}
+body.task-route #unlockModal.open,body.task-route #submissionModal.open{display:flex;}
 </style>
 </head>
 
@@ -1418,52 +1423,28 @@ function scrollToSelectedTask(){
   };
   const aliases=taskAliases[hash];
   if(!aliases)return;
+  document.body.classList.add("task-route");
   const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const matches=tasks.filter(task=>{
-    const title=normalize(task.title);
-    const category=normalize(task.category);
-    return aliases.some(alias=>{
-      const key=normalize(alias);
-      return title.includes(key)||category.includes(key);
-    });
+    const title=normalize(task.title),category=normalize(task.category);
+    return aliases.some(alias=>{const key=normalize(alias);return title.includes(key)||category.includes(key);});
   });
-  const grid=document.getElementById("activityGrid");
-  if(!grid)return;
-  // Deep links should open the live task list, not leave users in the static catalogue.
-  const catalogueIntro=document.querySelector(".catalogue-intro");
-  const catalogueGrid=document.querySelector(".catalogue-grid");
-  const featured=document.querySelector(".featured");
-  if(catalogueIntro)catalogueIntro.style.display="none";
-  if(catalogueGrid)catalogueGrid.style.display="none";
-  if(featured)featured.style.display="none";
-  const taskHeading=grid.previousElementSibling;
-  if(taskHeading)taskHeading.scrollIntoView({behavior:"auto",block:"start"});
-  document.getElementById("searchInput").value="";
-  document.getElementById("categoryFilter").value="all";
-  const matchIds=new Set(matches.map(task=>"task-card-"+String(task.id)));
-  document.querySelectorAll(".activity-card").forEach(card=>{
-    card.style.display=matchIds.has(card.id)?"":"none";
-    card.style.outline="";
-    card.style.outlineOffset="";
-  });
-  const count=document.getElementById("activityCount");
-  if(count)count.textContent=matches.length+(matches.length===1?" task":" tasks");
-  let notice=document.getElementById("taskNavigationNotice");
-  if(notice)notice.remove();
-  if(matches.length){
-    const first=document.getElementById("task-card-"+String(matches[0].id));
-    first.style.outline="2px solid var(--cyan)";
-    first.style.outlineOffset="5px";
-    first.scrollIntoView({behavior:"auto",block:"center"});
-    first.querySelector(".start-btn")?.focus({preventScroll:true});
-  }else{
-    notice=document.createElement("p");
-    notice.id="taskNavigationNotice";
-    notice.style.cssText="grid-column:1/-1;padding:16px;border:1px solid var(--border);border-radius:12px;color:var(--muted);margin:0 0 12px;";
-    notice.textContent="No active task has been published in this category yet. Please check the available task list or ask an administrator to activate this task.";
-    grid.prepend(notice);
-    grid.scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  const showRouteMessage=message=>{
+    let panel=document.getElementById("taskRouteMessage");
+    if(!panel){
+      panel=document.createElement("section");panel.id="taskRouteMessage";
+      panel.style.cssText="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:var(--bg);color:var(--text);";
+      document.body.appendChild(panel);
+    }
+    panel.innerHTML='<div style="max-width:520px;padding:30px;border:1px solid var(--border);border-radius:18px;background:var(--card);"><h2 style="margin-bottom:12px;">Task unavailable</h2><p style="color:var(--muted);line-height:1.6;margin-bottom:20px;">'+escapeTaskHtml(message)+'</p><a href="dashboard.html" style="display:inline-block;padding:12px 20px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-weight:800;">Back to Dashboard</a></div>';
+  };
+  if(!matches.length){showRouteMessage("This task has not been published for your account yet. Please return to your dashboard.");return;}
+  const task=matches[0];
+  if(!isTaskUnlocked(task.id)){showUnlockDialog(task);return;}
+  const title=String(task.title||"").toLowerCase();
+  if(title.includes("chat")){window.location.replace("conversation.html?mode=chatting");return;}
+  if(title.includes("teach")){window.location.replace("conversation.html?mode=teaching");return;}
+  openSubmissionForm(task);
 }
 async function loadTasks(){
   const grid=document.getElementById("activityGrid");
