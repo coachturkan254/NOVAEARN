@@ -825,6 +825,10 @@ body.light .hotel-review-card{background:#fff}body.light .hotel-feedback-form te
 body.task-route .topbar,body.task-route .layout{display:none!important;}
 body.task-route .modal-overlay.open{z-index:5000;}
 body.task-route #unlockModal.open,body.task-route #submissionModal.open{display:flex;}
+
+body.task-route #submissionModal{padding:0;background:var(--bg);}
+body.task-route #submissionModal .submission-modal{width:100%;max-width:none;height:100vh;max-height:100vh;border:0;border-radius:0;padding:28px clamp(16px,4vw,56px);box-shadow:none;}
+@media(max-width:700px){body.task-route #submissionModal .submission-modal{padding:20px 14px;}}
 </style>
 </head>
 
@@ -1319,6 +1323,7 @@ function showTaskInstructions(taskId){
 function openSubmissionForm(task){
   selectedTaskId=task.id;
   selectedVideoForTask=null;
+  document.getElementById("submissionTitle").textContent="Complete "+(task.title||"Task");
   document.getElementById("submissionTaskName").textContent=task.title+" — "+(task.currency||user.currency||"KES")+" "+Number(task.reward_amount||0).toLocaleString()+" listed reward";
   document.getElementById("submissionText").value="";
   document.getElementById("evidenceUrl").value="";
