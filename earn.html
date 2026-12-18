@@ -798,6 +798,28 @@ body.light .icon-button{
 .nova-watch{font-size:11px;color:var(--cyan);font-weight:800}
 .nova-video-selected{margin:12px 0 0!important;padding:10px;border-radius:9px;background:rgba(0,217,255,.07);color:var(--cyan)!important}
 @media(max-width:560px){.nova-video-grid{grid-template-columns:1fr}.nova-video-copy strong{font-size:13px}}
+
+/* NOVAEARN GLOBAL HOTEL REVIEWS */
+.hotel-review-intro{margin:14px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.hotel-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.hotel-review-card{overflow:hidden;border:1px solid var(--border);border-radius:15px;background:rgba(6,20,47,.58)}
+.hotel-review-photo{width:100%;height:170px;object-fit:cover;display:block;background:#142b57}
+.hotel-review-info{padding:13px}
+.hotel-review-info h4{font-size:15px;margin:0 0 6px}
+.hotel-review-location{font-size:11px;color:var(--cyan);margin-bottom:7px}
+.hotel-review-info p{font-size:12px;line-height:1.5;color:var(--muted);min-height:54px}
+.hotel-review-actions{display:flex;gap:8px;margin-top:12px}
+.hotel-review-actions button,.hotel-feedback-form button{flex:1;padding:10px 8px;border:0;border-radius:9px;color:#fff;font-size:12px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--blue),var(--purple))}
+.hotel-review-actions button.rate-hotel{background:linear-gradient(135deg,#b7791f,#e0a526)}
+.hotel-feedback-form{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.035)}
+.hotel-feedback-form label{display:block;font-size:12px;font-weight:700;margin:8px 0 6px}
+.hotel-feedback-form textarea{width:100%;min-height:95px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#06142f;color:white;font:inherit;resize:vertical}
+.hotel-stars{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}
+.hotel-stars button{flex:0 0 auto;width:38px;height:38px;padding:0;font-size:21px;background:rgba(255,189,50,.12);color:#ffbd32;border:1px solid rgba(255,189,50,.25)}
+.hotel-feedback-status{font-size:12px;color:var(--cyan);margin-top:9px;min-height:16px}
+body.light .hotel-review-card{background:#fff}body.light .hotel-feedback-form textarea{background:#f8fbff;color:#14213d}
+@media(max-width:650px){.hotel-review-grid{grid-template-columns:1fr}.hotel-review-photo{height:190px}.hotel-review-actions button{font-size:11px}}
+
 </style>
 </head>
 
@@ -1170,9 +1192,62 @@ function renderVideoLibrary(task){
   }).join("");
   return '<section class="nova-video-library"><h3>'+heading+'</h3><p>Open one video, watch it, then return here and answer the questions below.</p><div class="nova-video-grid">'+cards+'</div><p class="nova-video-selected" id="novaVideoSelected">Select and watch one of the five videos above.</p></section>';
 }
+
+const globalHotelReviews=[["Marina Bay Sands","Singapore","An iconic waterfront hotel known for its rooftop infinity pool, skyline views and contemporary luxury.","photo-1566073771259-6a8506099945"],["Burj Al Arab Jumeirah","Dubai, United Arab Emirates","A landmark sail-shaped luxury hotel offering ocean views, refined suites and exceptional hospitality.","photo-1571896349842-33c89424de2d"],["The Ritz Paris","Paris, France","A historic Place Vendôme hotel celebrated for elegant rooms, classic French style and fine dining.","photo-1542314831-068cd1dbfeeb"],["The Plaza","New York, United States","A celebrated Fifth Avenue hotel overlooking Central Park, with grand interiors and timeless city glamour.","photo-1564501049412-61c2a3083791"],["The Savoy","London, United Kingdom","A riverside London landmark with a long heritage, refined service and views of the Thames.","photo-1568084680786-a84f91d1153c"],["Taj Mahal Palace","Mumbai, India","A historic waterfront hotel facing the Gateway of India, known for detailed architecture and Indian hospitality.","photo-1566073771259-6a8506099945"],["Giraffe Manor","Nairobi, Kenya","A boutique manor set in leafy gardens, famous for its conservation setting and distinctive guest experience.","photo-1578683010236-d716f9a3f461"],["Belmond Hotel das Cataratas","Foz do Iguaçu, Brazil","A tropical retreat beside the famous Iguazu Falls, surrounded by lush rainforest scenery.","photo-1571896349842-33c89424de2d"],["La Mamounia","Marrakech, Morocco","A palace-style hotel with landscaped gardens, traditional Moroccan design and serene courtyards.","photo-1540541338287-41700207dee6"],["The Oberoi Udaivilas","Udaipur, India","A lakeside luxury resort with palace-inspired architecture, courtyards and views across Lake Pichola.","photo-1571896349842-33c89424de2d"],["Hotel de Crillon","Paris, France","An elegant historic hotel on Place de la Concorde, combining heritage architecture with modern comfort.","photo-1564501049412-61c2a3083791"],["The Peninsula Tokyo","Tokyo, Japan","A contemporary luxury hotel near the Imperial Palace, with polished design and city views.","photo-1551882547-ff40c63fe5fa"],["Soneva Jani","Noonu Atoll, Maldives","An overwater island resort known for turquoise lagoons, private villas and relaxed barefoot luxury.","photo-1514282401047-d79a71a590e8"],["Fairmont Banff Springs","Alberta, Canada","A grand castle-like mountain hotel set among the Canadian Rockies and outdoor landscapes.","photo-1519821172141-b5d8a5e4f3a6"],["The Oyster Box","Umhlanga, South Africa","A coastal hotel overlooking the Indian Ocean, known for its lighthouse views and relaxed seaside atmosphere.","photo-1571896349842-33c89424de2d"]];
+function renderHotelReviewLibrary(task){
+  const cards=globalHotelReviews.map((hotel,index)=>'<article class="hotel-review-card" data-hotel-index="'+index+'">'+
+    '<img class="hotel-review-photo" src="https://images.unsplash.com/'+hotel[3]+'?auto=format&fit=crop&w=1000&q=85" alt="'+escapeTaskHtml(hotel[0])+' hotel photograph" loading="lazy" onerror="this.style.display=\'none\'">'+
+    '<div class="hotel-review-info"><h4>'+escapeTaskHtml(hotel[0])+'</h4><div class="hotel-review-location">📍 '+escapeTaskHtml(hotel[1])+'</div><p>'+escapeTaskHtml(hotel[2])+'</p>'+
+    '<div class="hotel-review-actions"><button type="button" class="rate-hotel" data-hotel-action="rate">★ Rate Hotel</button><button type="button" data-hotel-action="review">✍ Review Hotel</button></div>'+
+    '<div class="hotel-feedback-slot"></div></div></article>').join("");
+  return '<div class="hotel-review-intro">Explore 15 hotels from around the world. You can rate a hotel or write a review using the two separate buttons. Please share honest feedback based on the hotel information and your experience.</div><div class="hotel-review-grid">'+cards+'</div>';
+}
+async function submitHotelFeedback(task,hotel,type,value,status,button){
+  if(!isTaskUnlocked(task.id)){status.textContent="This task is locked. Unlock it before submitting feedback.";return;}
+  if(type==="rating"&&(!Number.isInteger(Number(value))||Number(value)<1||Number(value)>5)){status.textContent="Please choose a star rating from 1 to 5.";return;}
+  if(type==="review"&&String(value||"").trim().length<20){status.textContent="Please write at least 20 characters in your review.";return;}
+  button.disabled=true;status.textContent="Submitting your "+(type==="rating"?"rating":"review")+"...";
+  try{
+    const payload={activity:"hotel_"+type,hotel_name:hotel[0],hotel_location:hotel[1],rating:type==="rating"?Number(value):null,review:type==="review"?String(value).trim():null};
+    const {data,error}=await supabaseClient.rpc("submit_task_automatically",{p_task_id:task.id,p_submission_text:JSON.stringify(payload),p_evidence_url:null});
+    if(error)throw error;
+    status.textContent=(type==="rating"?"Rating":"Review")+" submitted successfully! "+(data&&data.reward!==undefined?"Reward: "+data.reward+" "+(data.currency||user.currency||"")+".":"");
+  }catch(error){
+    console.error("Hotel feedback submission failed:",error);
+    status.textContent=error.message||"We could not submit your feedback. Please try again.";
+    button.disabled=false;
+  }
+}
+function configureHotelReviewActions(task,panel){
+  panel.querySelectorAll(".hotel-review-card").forEach(card=>{
+    card.querySelectorAll("[data-hotel-action]").forEach(action=>{
+      action.addEventListener("click",()=>{
+        const hotel=globalHotelReviews[Number(card.dataset.hotelIndex)];
+        const type=action.dataset.hotelAction;
+        const slot=card.querySelector(".hotel-feedback-slot");
+        const isSame=slot.dataset.type===type&&slot.innerHTML.trim();
+        panel.querySelectorAll(".hotel-feedback-slot").forEach(item=>{item.innerHTML="";item.dataset.type="";});
+        if(isSame)return;
+        slot.dataset.type=type;
+        if(type==="rate"){
+          slot.innerHTML='<form class="hotel-feedback-form"><strong>Rate '+escapeTaskHtml(hotel[0])+'</strong><label>Select your rating</label><div class="hotel-stars" role="group" aria-label="Star rating">'+[1,2,3,4,5].map(n=>'<button type="button" data-star="'+n+'" aria-label="'+n+' stars">☆</button>').join("")+'</div><div class="hotel-feedback-status" aria-live="polite">Choose 1 to 5 stars.</div><button type="submit">Submit Rating</button></form>';
+          let selected=0;
+          const stars=slot.querySelectorAll("[data-star]");
+          stars.forEach(star=>star.addEventListener("click",()=>{selected=Number(star.dataset.star);stars.forEach(item=>item.textContent=Number(item.dataset.star)<=selected?"★":"☆");slot.querySelector(".hotel-feedback-status").textContent=selected+" out of 5 stars selected."; }));
+          slot.querySelector("form").addEventListener("submit",event=>{event.preventDefault();submitHotelFeedback(task,hotel,"rating",selected,slot.querySelector(".hotel-feedback-status"),slot.querySelector('button[type="submit"]'));});
+        }else{
+          slot.innerHTML='<form class="hotel-feedback-form"><strong>Review '+escapeTaskHtml(hotel[0])+'</strong><label>Write your hotel review</label><textarea maxlength="2500" required minlength="20" placeholder="Share your honest feedback about the hotel..."></textarea><div class="hotel-feedback-status" aria-live="polite">Minimum 20 characters.</div><button type="submit">Submit Review</button></form>';
+          slot.querySelector("form").addEventListener("submit",event=>{event.preventDefault();submitHotelFeedback(task,hotel,"review",slot.querySelector("textarea").value,slot.querySelector(".hotel-feedback-status"),slot.querySelector('button[type="submit"]'));});
+        }
+      });
+    });
+  });
+}
+
 function taskKind(task){
   const title=String(task.title||"").toLowerCase();
   const category=String(task.category||"").toLowerCase();
+  if(title.includes("hotel")&&title.includes("review")||category.includes("hotel"))return "hotel";
   if(title.includes("survey")||category.includes("survey"))return "survey";
   if(title.includes("chat")||category.includes("communication"))return "chat";
   if(title.includes("tiktok")||title.includes("youtube")||title.includes("video")||category.includes("video"))return "video";
@@ -1189,7 +1264,10 @@ function configureTaskActivity(task){
   const videoMatch=instructions.match(/https?:\/\/[^\s<>"']+/i)||description.match(/https?:\/\/[^\s<>"']+/i);
   const intro='<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px;"><strong style="color:var(--text);">Task details</strong><br>'+escapeTaskHtml(description||"Complete the activity below.")+'<br><br><strong style="color:var(--text);">Instructions</strong><br>'+escapeTaskHtml(instructions||"Follow the activity below and answer honestly.")+'</p>';
   const field=(id,title,placeholder)=>'<label for="'+id+'" style="display:block;font-weight:700;margin:12px 0 6px;">'+title+'</label><textarea id="'+id+'" required maxlength="1200" style="width:100%;min-height:72px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#06142f;color:white;font:inherit;" placeholder="'+placeholder+'"></textarea>';
-  if(kind==="survey"){
+  if(kind==="hotel"){
+    label.textContent="Hotel review activity";answer.required=false;answer.minLength=0;answer.value="";answer.style.display="none";label.style.display="none";
+    panel.innerHTML=intro+renderHotelReviewLibrary(task);configureHotelReviewActions(task,panel);
+  }else if(kind==="survey"){
     label.textContent="Survey answers";
     answer.required=false;answer.minLength=0;answer.value="";answer.style.display="none";
     label.style.display="none";
