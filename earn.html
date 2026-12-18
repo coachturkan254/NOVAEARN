@@ -1000,6 +1000,16 @@ body.light .icon-button{
     <!-- EARN CENTER INTRO -->
     <section class="featured"><div class="featured-content"><div><h2>🚀 Explore available tasks</h2><p>Choose an active task, read its instructions and follow the requirements before submitting your work.</p></div></div></section>
 
+    <!-- LIVE TASKS FIRST: category links land on actual published tasks -->
+    <section id="task-online-survey" aria-label="Available earning tasks">
+          <!-- ACTIVITIES: loaded from Supabase -->
+    <div class="section-title"><h2>Available Tasks</h2><span id="activityCount">Loading tasks...</span></div>
+    <div class="activity-grid" id="activityGrid" aria-live="polite"><p style="color:var(--muted);">Loading available tasks from NOVAEARN...</p></div>
+    <div class="more-card" id="taskMessage"><strong>Task availability</strong>Tasks shown here are loaded from the NOVAEARN task database. Rewards are subject to task review and approval; displayed amounts are not guaranteed earnings.</div>
+    </section>
+
+
+
     <!-- COMPLETE NOVAEARN TASK CATALOGUE -->
     <section class="catalogue-intro">
       <div>
@@ -1027,10 +1037,7 @@ body.light .icon-button{
     </section>
     <div class="more-card" style="margin:0 0 28px;"><strong>About loans</strong>Loan applications are a separate service, not an earning task. Any loan service will be provided through an appropriately authorized lending partner.</div>
 
-    <!-- ACTIVITIES: loaded from Supabase -->
-    <div class="section-title"><h2>Available Tasks</h2><span id="activityCount">Loading tasks...</span></div>
-    <div class="activity-grid" id="activityGrid" aria-live="polite"><p style="color:var(--muted);">Loading available tasks from NOVAEARN...</p></div>
-    <div class="more-card" id="taskMessage"><strong>Task availability</strong>Tasks shown here are loaded from the NOVAEARN task database. Rewards are subject to task review and approval; displayed amounts are not guaranteed earnings.</div>
+
 
     </main>
 
