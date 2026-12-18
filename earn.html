@@ -1291,7 +1291,7 @@ function scrollToSelectedTask(){
   const aliases=taskAliases[hash];
   if(!aliases)return;
   const normalize=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const match=tasks.find(task=>{
+  const matches=tasks.filter(task=>{
     const title=normalize(task.title);
     const category=normalize(task.category);
     return aliases.some(alias=>{
@@ -1299,24 +1299,33 @@ function scrollToSelectedTask(){
       return title.includes(key)||category.includes(key);
     });
   });
-  const target=match
-    ? document.getElementById("task-card-"+String(match.id))
-    : document.getElementById("activityGrid");
-  if(!target)return;
-  target.scrollIntoView({behavior:"smooth",block:match?"center":"start"});
-  if(match){
-    target.style.outline="2px solid var(--cyan)";
-    target.style.outlineOffset="5px";
-    target.querySelector(".start-btn")?.focus({preventScroll:true});
+  const grid=document.getElementById("activityGrid");
+  if(!grid)return;
+  document.getElementById("searchInput").value="";
+  document.getElementById("categoryFilter").value="all";
+  const matchIds=new Set(matches.map(task=>"task-card-"+String(task.id)));
+  document.querySelectorAll(".activity-card").forEach(card=>{
+    card.style.display=matchIds.has(card.id)?"":"none";
+    card.style.outline="";
+    card.style.outlineOffset="";
+  });
+  const count=document.getElementById("activityCount");
+  if(count)count.textContent=matches.length+(matches.length===1?" task":" tasks");
+  let notice=document.getElementById("taskNavigationNotice");
+  if(notice)notice.remove();
+  if(matches.length){
+    const first=document.getElementById("task-card-"+String(matches[0].id));
+    first.style.outline="2px solid var(--cyan)";
+    first.style.outlineOffset="5px";
+    first.scrollIntoView({behavior:"smooth",block:"center"});
+    first.querySelector(".start-btn")?.focus({preventScroll:true});
   }else{
-    let notice=document.getElementById("taskNavigationNotice");
-    if(!notice){
-      notice=document.createElement("p");
-      notice.id="taskNavigationNotice";
-      notice.style.cssText="grid-column:1/-1;padding:14px;border:1px solid var(--border);border-radius:12px;color:var(--muted);margin-bottom:12px;";
-      target.prepend(notice);
-    }
-    notice.textContent="There is no active task published in this category yet. The active tasks available to your account are listed below.";
+    notice=document.createElement("p");
+    notice.id="taskNavigationNotice";
+    notice.style.cssText="grid-column:1/-1;padding:16px;border:1px solid var(--border);border-radius:12px;color:var(--muted);margin:0 0 12px;";
+    notice.textContent="No active task has been published in this category yet. Please check the available task list or ask an administrator to activate this task.";
+    grid.prepend(notice);
+    grid.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
 async function loadTasks(){
