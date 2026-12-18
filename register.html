@@ -728,16 +728,15 @@
           userMetadata.referral_code = referralCode;
         }
 
+        const paymentUrl = new URL("payment.html", window.location.href);
+        paymentUrl.searchParams.set("username", username);
+        paymentUrl.searchParams.set("country", country);
+
         const { data, error } = await client.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo:
-              window.location.origin +
-              window.location.pathname.replace(
-                /register\.html$/,
-                "dashboard.html"
-              ),
+            emailRedirectTo: paymentUrl.href,
             data: userMetadata
           }
         });
@@ -746,16 +745,15 @@
 
         if (data.session) {
           showFormMessage(
-            "Account created! Taking you to your dashboard…",
+            "Account created! Taking you to the payment instructions…",
             "success"
           );
-
-          window.location.href = "dashboard.html";
+          window.location.href = paymentUrl.href;
           return;
         }
 
         showFormMessage(
-          "Registration received! Check your email and click the confirmation link before logging in.",
+          "Account created! Please confirm your email. After confirmation, you will be taken to the payment instructions.",
           "success"
         );
 
