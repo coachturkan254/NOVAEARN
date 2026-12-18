@@ -1301,6 +1301,15 @@ function scrollToSelectedTask(){
   });
   const grid=document.getElementById("activityGrid");
   if(!grid)return;
+  // Deep links should open the live task list, not leave users in the static catalogue.
+  const catalogueIntro=document.querySelector(".catalogue-intro");
+  const catalogueGrid=document.querySelector(".catalogue-grid");
+  const featured=document.querySelector(".featured");
+  if(catalogueIntro)catalogueIntro.style.display="none";
+  if(catalogueGrid)catalogueGrid.style.display="none";
+  if(featured)featured.style.display="none";
+  const taskHeading=grid.previousElementSibling;
+  if(taskHeading)taskHeading.scrollIntoView({behavior:"auto",block:"start"});
   document.getElementById("searchInput").value="";
   document.getElementById("categoryFilter").value="all";
   const matchIds=new Set(matches.map(task=>"task-card-"+String(task.id)));
@@ -1317,7 +1326,7 @@ function scrollToSelectedTask(){
     const first=document.getElementById("task-card-"+String(matches[0].id));
     first.style.outline="2px solid var(--cyan)";
     first.style.outlineOffset="5px";
-    first.scrollIntoView({behavior:"smooth",block:"center"});
+    first.scrollIntoView({behavior:"auto",block:"center"});
     first.querySelector(".start-btn")?.focus({preventScroll:true});
   }else{
     notice=document.createElement("p");
